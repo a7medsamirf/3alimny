@@ -4,8 +4,8 @@ export const dynamic = 'force-static';
 
 export default function manifest() {
   return {
-    name: `${BRAND.ar} — ${BRAND.tagline}`,
-    short_name: BRAND.ar,
+    name: `${BRAND.ar} — ${BRAND.en}`,
+    short_name: BRAND.en,
     description: BRAND.sub,
     lang: 'ar',
     dir: 'rtl',
@@ -13,8 +13,8 @@ export default function manifest() {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#FFF7E3',
-    theme_color: '#FFD93D',
+    background_color: '#FBF7EC',
+    theme_color: '#FFD233',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

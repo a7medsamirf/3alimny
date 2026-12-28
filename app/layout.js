@@ -2,7 +2,7 @@ import './globals.css';
 import { BRAND } from './brand';
 
 export const metadata = {
-  title: `${BRAND.ar} — ${BRAND.tagline}`,
+  title: `${BRAND.ar} · ${BRAND.en} — ${BRAND.tagline}`,
   description: BRAND.sub,
   applicationName: BRAND.ar,
   manifest: '/manifest.webmanifest',

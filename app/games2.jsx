@@ -129,7 +129,7 @@ export function SpellActivity({ onStar, onComplete, onBack }) {
     <ActivityShell title="هجّي الكلمة" emoji="🔤" step={round + 1} total={TOTAL} onBack={onBack}>
       <div className="brutal mb-4 bg-white p-4 text-center">
         <div className="text-6xl leading-none">{data.item.emoji}</div>
-        <div className="mt-3 flex flex-row-reverse items-center justify-center gap-2">
+        <div className="mt-3 flex items-center justify-center gap-2">
           {data.letters.map((c, i) => (
             <span
               key={`slot-${i}`}
@@ -458,7 +458,7 @@ export function PatternActivity({ onStar, onComplete, onBack }) {
   return (
     <ActivityShell title="الأنماط" emoji="🔁" step={round + 1} total={TOTAL} onBack={onBack}>
       <p className="mb-3 text-center text-base font-black text-ink/65">إيه اللي جاي بعد كده؟</p>
-      <div className="brutal mb-4 flex flex-row-reverse items-center justify-center gap-2 bg-white p-4">
+      <div className="brutal mb-4 flex items-center justify-center gap-2 bg-white p-4">
         {data.shown.map((e, i) => (
           <span key={`sh${i}`} className="text-4xl leading-none">
             {e}

@@ -121,7 +121,7 @@ export function SpeakerButton({ name, label = 'اسمع', size = 'lg', hideIfMis
   );
 }
 
-export function ProgressBar({ step, total, color = 'bg-leaf', label }) {
+export function ProgressBar({ step, total, color = 'bg-leaf', label, counter }) {
   return (
     <div className="mb-3 flex items-center gap-2">
       <div className="h-3.5 flex-1 overflow-hidden rounded-full border-[3px] border-ink bg-white">
@@ -130,9 +130,15 @@ export function ProgressBar({ step, total, color = 'bg-leaf', label }) {
           style={{ width: `${Math.max(0, Math.min(100, Math.round((step / total) * 100)))}%` }}
         />
       </div>
-      <span className={`text-xs font-black text-ink/60 ${label ? 'whitespace-nowrap' : ''}`} dir={label ? 'rtl' : 'ltr'}>
-        {label || `${step} / ${total}`}
-      </span>
+      {label ? (
+        <span className="whitespace-nowrap text-xs font-black text-ink/60" dir="rtl">
+          {label}
+        </span>
+      ) : (
+        <span className="text-xs font-black text-ink/60" dir="ltr">
+          {counter || `${step} / ${total}`}
+        </span>
+      )}
     </div>
   );
 }
@@ -149,7 +155,15 @@ export function ActivityShell({ title, emoji, step, total, progressLabel, onBack
         </div>
         <BackButton onClick={onBack} />
       </div>
-      {total ? <ProgressBar step={step} total={total} color="bg-bubble" label={progressLabel} /> : null}
+      {total ? (
+        <ProgressBar
+          step={Math.max(0, (step || 0) - 1)}
+          total={total}
+          color="bg-bubble"
+          label={progressLabel}
+          counter={step ? `${step} / ${total}` : undefined}
+        />
+      ) : null}
       {children}
     </ScreenShell>
   );

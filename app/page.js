@@ -8,7 +8,8 @@ import { DEFAULT_LANG, LangContext, LANGS, dirOf, t as tr, useLang } from './i18
 import { getCurriculum } from './content';
 import { BackButton, NextButton, ProgressBar, ScreenShell, SectionTitle, SpeakerButton, StarBadge, TopBar } from './shared';
 
-const STORAGE_KEY = 'kids-app-progress-v3';
+const STORAGE_KEY = '3alimny-progress-v1';
+const LEGACY_STORAGE_KEY = 'kids-app-progress-v3';
 
 const LETTER_GAMES = ['trace', 'match', 'odd', 'first', 'find', 'order', 'word', 'spell', 'wordpic', 'memory'];
 const NUMBER_GAMES = ['tapcount', 'countmatch', 'dots', 'numpad', 'balloons', 'seq', 'add', 'moreless', 'ntrace'];
@@ -24,7 +25,7 @@ function emptyProgress() {
 
 function readProgress() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return emptyProgress();
     const parsed = JSON.parse(raw);
     return {

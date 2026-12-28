@@ -1096,7 +1096,7 @@ export function OrderActivity({ level, onStar, onComplete, onBack }) {
     <ActivityShell
       title="رتّب الحروف"
       emoji="🪜"
-      step={round}
+      step={round + 1}
       total={rounds.length}
       progressLabel={`جولة ${round + 1} من ${rounds.length}`}
       onBack={onBack}
