@@ -1,0 +1,132 @@
+'use client';
+
+/* نصوص الواجهة في مكان واحد + بعد اللغة.
+   العربي كامل. الانجليزي محجوز لحد ما يتحط المحتوى — مفيش نص نص-نص. */
+
+import { createContext, useContext } from 'react';
+
+export const DEFAULT_LANG = 'ar';
+
+export const LANGS = [
+  { code: 'ar', name: 'العربي', short: 'عربي', dir: 'rtl', ready: true },
+  { code: 'en', name: 'English', short: 'EN', dir: 'ltr', ready: false },
+];
+
+export const STRINGS = {
+  ar: {
+    'lang.soon': 'قريب',
+    'lang.label': 'اللغة',
+    'nav.home': 'الرئيسية',
+    'nav.arabic': 'العربي',
+    'nav.english': 'English',
+    'nav.letters': 'الحروف',
+    'nav.numbers': 'الأرقام',
+    'nav.games': 'الألعاب',
+    'nav.path': 'رحلتي',
+    'area.arabic': 'العربي',
+    'area.arabic.sub': 'حروف وأرقام ونطق',
+    'area.english': 'English',
+    'area.english.sub': 'لسه جاي',
+    'area.english.soon': 'قريبًا',
+    'area.games': 'الألعاب',
+    'area.games.sub': 'ألعاب تنمية مهارات',
+    'english.title': 'قسم الانجليزي',
+    'english.lead': 'هنا هيتعلم الحروف والأرقام بالانجليزي، بالنطق، وبنفس طريقة العربي.',
+    'english.item1': '26 حرف بالانجليزي مع النطق',
+    'english.item2': 'الأرقام من 0 لـ 20',
+    'english.item3': 'نفس الأنشطة والألعاب',
+    'english.note': 'القسم ده لسه بيتجهز — العربي شغال كامل من دلوقتي.',
+    'arabic.title': 'قسم العربي',
+    'arabic.sub': 'حروف وأرقام ونطق — منهج رياض الأطفال',
+    'games.skills': 'ألعاب المهارات',
+    'home.letters.unit': 'حرف',
+    'home.letters.tag': 'من أ لـ ر',
+    'home.numbers.unit': 'رقم',
+    'home.numbers.tag': 'عدّ',
+    'home.madd.unit': 'حروف مد',
+    'home.madd.tag': 'با · بو · بي',
+    'top.parents': 'للأهل',
+    'common.back': 'رجوع',
+    'common.start': 'ابدأ',
+    'common.done': 'اتعمل',
+    'common.all': 'الكل',
+    'common.listen': 'دوس تسمع',
+    'home.pill': 'منهج رياض الأطفال',
+    'home.title1': 'تعلّم باللعب',
+    'home.title2': 'واكتشف كل يوم',
+    'home.sub': '28 حرف و21 رقم و13 لعبة — بصوت مصري حقيقي، ومن غير نت.',
+    'home.cta': 'يلا نبدأ',
+    'home.quick': 'لعبة سريعة',
+    'home.stars': 'نجوم',
+    'home.levels': 'مستويات',
+    'home.games': 'لعبة',
+    'home.paths': 'مسارات التعلّم',
+    'home.paths.sub': 'اختار المسار اللي يعجبك',
+    'home.open': 'كلهم مفتوحين',
+    'home.quickgames': 'ألعاب سريعة',
+    'home.quickgames.sub': 'دوس على أي لعبة وابدأ',
+    'home.allgames': 'كل الألعاب ←',
+    'home.journey': 'رحلة المنهج',
+    'home.journey.sub': '{done} من {total} مستويات خلصوها',
+    'letters.title': 'الحروف',
+    'letters.sub': '28 حرف بترتيب منهج الوزارة',
+    'numbers.title': 'الأرقام',
+    'numbers.sub': 'من صفر لعشرين',
+    'madd.title': 'المد',
+    'madd.sub': '6 حروف بالمد',
+    'games.title': 'الأنشطة',
+    'games.sub': '{n} لعبة — دوس على اللي يعجبك',
+    'games.f.all': 'الكل',
+    'games.f.letters': 'حروف',
+    'games.f.numbers': 'أرقام',
+    'games.f.madd': 'مد وألوان',
+    'games.f.logic': 'تفكير',
+    'path.title': 'رحلتي',
+    'path.sub': 'كل المستويات مفتوحة — افتح أي واحد فيهم.',
+    'progress.title': 'تقدمي',
+    'progress.stars': 'النجوم',
+    'progress.levels': 'المستويات',
+    'progress.next': 'واصل فين',
+    'progress.all': 'خلّصت كل حاجة 🏆',
+    'progress.coming': 'اللي جاي',
+    'letter.name': 'اسمه',
+    'letter.sound': 'صوته',
+    'letter.word': 'كلمته',
+    'letter.play': 'العب بالحرف ده',
+    'letter.prev': 'اللي قبله',
+    'letter.next': 'اللي بعده',
+    'number.count': 'عدّ',
+  },
+  en: {},
+};
+
+export function t(lang, key, vars) {
+  const table = STRINGS[lang] || {};
+  let out = table[key];
+  if (out === undefined) out = STRINGS[DEFAULT_LANG][key];
+  if (out === undefined) out = key;
+  if (vars) {
+    Object.keys(vars).forEach((k) => {
+      out = out.replace(`{${k}}`, String(vars[k]));
+    });
+  }
+  return out;
+}
+
+export function dirOf(lang) {
+  const found = LANGS.find((l) => l.code === lang);
+  return found ? found.dir : 'rtl';
+}
+
+export function isReady(lang) {
+  const found = LANGS.find((l) => l.code === lang);
+  return Boolean(found && found.ready);
+}
+
+const fallback = { lang: DEFAULT_LANG, dir: 'rtl', setLang: () => {}, t: (key, vars) => t(DEFAULT_LANG, key, vars) };
+
+export const LangContext = createContext(fallback);
+
+export function useLang() {
+  return useContext(LangContext);
+}
