@@ -251,7 +251,7 @@ export function StickerAlbum({ progress, onBack }) {
         })}
       </div>
 
-      <p className="mt-3 text-center text-[0.68rem] font-bold text-ink/45">
+      <p className="mt-3 text-center text-[0.68rem] font-bold text-ink/45" hidden>
         الستيكرات بتتحفظ على الجهاز — مش هتضيع لما تقفل التطبيق
       </p>
     </ScreenShell>
