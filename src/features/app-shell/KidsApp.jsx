@@ -77,14 +77,16 @@ export function KidsApp() {
   const items = useMemo(() => (level ? levelItems(level) : []), [level]);
   const total = items.length;
 
-  const addStar = useCallback(() => {
-    playPraise();
+  /* opts.silent: النجمة تتحسب من غير صوت مدح — للأنشطة اللي صوتها هو الدرس نفسه
+     (الآلة الموسيقية)، عشان المدح ميقاطعش صوت المحتوى. */
+  const addStar = useCallback((opts) => {
+    if (!(opts && opts.silent)) playPraise();
     setEarned((e) => e + 1);
     incrementStars();
   }, [incrementStars]);
 
-  const addSessionStar = useCallback(() => {
-    playPraise();
+  const addSessionStar = useCallback((opts) => {
+    if (!(opts && opts.silent)) playPraise();
     setSessionStars((s) => s + 1);
     incrementStars();
   }, [incrementStars]);

@@ -43,10 +43,25 @@ export function playFile(src) {
   const el = voice();
   if (!el) return;
   seqToken += 1;
+  /* كل خطوة في try لوحدها: أي محرك بيرفض خطوة معينة (زي currentTime على عنصر
+     لسه من غير ميديا في سفاري) ميكونش بيمنع التشغيل نفسه. الترتيب مهم:
+     المصدر الأول، وبعد كده نصفّر الوقت، وبعد كده نشغّل. */
   try {
-    el.pause();
-    el.currentTime = 0;
+    if (!el.paused) el.pause();
+  } catch (e) {
+    /* ignore */
+  }
+  try {
     el.src = src;
+  } catch (e) {
+    return;
+  }
+  try {
+    if (el.currentTime !== 0) el.currentTime = 0;
+  } catch (e) {
+    /* لسه مفيش ميديا: التشغيل هيبدأ من أول الملف برضه */
+  }
+  try {
     const promise = el.play();
     if (promise && promise.catch) promise.catch(() => {});
   } catch (e) {
@@ -69,6 +84,58 @@ export function playAfterCurrent(src) {
     playFile(src);
   };
   el.addEventListener('ended', onEnd, { once: true });
+}
+
+/* سلسلة أصوات ورا بعض: كل ملف بيبدأ بعد ما اللي قبله يخلص، مفيش قطع ومفيش تراكب.
+   أي تشغيل تاني في النص بيلغي السلسلة (نفس قاعدة الصوت الواحد). */
+export function playSequence(sources) {
+  const list = (sources || []).filter(Boolean);
+  if (!list.length) return;
+  const el = voice();
+  if (!el) return;
+  seqToken += 1;
+  const myToken = seqToken;
+  let i = 0;
+
+  const next = () => {
+    if (myToken !== seqToken) return;
+    if (i >= list.length) return;
+    const src = list[i];
+    i += 1;
+    try {
+      el.pause();
+    } catch (e) {
+      /* ignore */
+    }
+    try {
+      el.src = src;
+    } catch (e) {
+      return;
+    }
+    try {
+      if (el.currentTime !== 0) el.currentTime = 0;
+    } catch (e) {
+      /* لسه مفيش ميديا */
+    }
+    const handler = () => {
+      el.removeEventListener('ended', handler);
+      next();
+    };
+    el.addEventListener('ended', handler);
+    try {
+      const promise = el.play();
+      if (promise && promise.catch) {
+        promise.catch(() => {
+          /* لو التشغيل اتلغى (وقف أو صوت تاني) بنفكّ المستمع عشان ما يفضلش معلّق */
+          el.removeEventListener('ended', handler);
+        });
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  };
+
+  next();
 }
 
 /* ------------------------------------------------------- تشجيع وتصحيح */

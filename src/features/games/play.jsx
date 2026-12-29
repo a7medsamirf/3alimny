@@ -5,7 +5,7 @@
    الآلة: زايلوفون ٨ نغمات، النغمة ملف mp3 مولّد (مش صوت بشري). */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { clipUrl, playFile, playPraise } from '@/lib/audio';
+import { clipUrl, playFile, playPraise, playSequence } from '@/lib/audio';
 import { ActivityShell, NumText, Toast } from '@/components/ui';
 
 const INK = '#14224A';
@@ -384,6 +384,8 @@ export function MusicActivity({ onStar, onComplete, onBack }) {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  /* العمود بيشغّل نغمته وبس: النجمة بتتحسب من غير صوت مدح، عشان المدح
+     ميقاطعش النغمة على المشغل المشترك. المدح مرة واحدة في آخر اللحن. */
   const play = (note) => {
     playFile(clipUrl(`music/note-${note.i}`));
     setActive(note.i);
@@ -392,23 +394,23 @@ export function MusicActivity({ onStar, onComplete, onBack }) {
     if (!played.includes(note.i)) {
       const next = [...played, note.i];
       setPlayed(next);
-      onStar();
+      onStar({ silent: true });
       if (next.length === NOTES.length) {
         setFlash(true);
-        setTimeout(() => {
+        const praise = setTimeout(() => playPraise(), 1200);
+        timers.current.push(praise);
+        const done = setTimeout(() => {
           setFlash(false);
           onComplete();
-        }, 900);
+        }, 2200);
+        timers.current.push(done);
       }
     }
   };
 
+  /* اللحن: الثمانية ورا بعض، كل نغمة بعد ما اللي قبلها تخلص */
   const melody = () => {
-    const tune = [1, 2, 3, 5, 3, 2, 1];
-    tune.forEach((n, idx) => {
-      const t = setTimeout(() => playFile(clipUrl(`music/note-${n}`)), idx * 380);
-      timers.current.push(t);
-    });
+    playSequence(NOTES.map((note) => clipUrl(`music/note-${note.i}`)));
   };
 
   return (
