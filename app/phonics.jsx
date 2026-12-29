@@ -6,7 +6,7 @@
    • «فين الصوت؟»: يسمع صوت الحرف ويختار الكلمة اللي بتبدأ بيه.
    كل الأسئلة من الملفات المسجّلة الموجودة — مفيش صوت متولّد. */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clipUrl, playFile, playPraise, playWrong } from './audio';
 import { ActivityShell, Toast } from './shared';
 import { LETTERS } from './data';
@@ -83,13 +83,15 @@ function PhonicsActivity({ mode, onStar, onComplete, onBack }) {
     if (round.audio) playFile(clipUrl(round.audio));
   }, [round]);
 
+  const promptTimer = useRef(null);
   useEffect(() => {
-    const t = setTimeout(playPrompt, 420);
-    return () => clearTimeout(t);
+    promptTimer.current = setTimeout(playPrompt, 420);
+    return () => clearTimeout(promptTimer.current);
   }, [round, playPrompt]);
 
   const tap = (option) => {
     if (flash) return;
+    clearTimeout(promptTimer.current);
     playFile(clipUrl(TAP));
     if (option.right) {
       setFlash(true);

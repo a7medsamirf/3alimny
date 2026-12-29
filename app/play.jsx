@@ -137,16 +137,24 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
   const [order, setOrder] = useState(() => makeCells(cfg.cols, cfg.rows));
   const [picked, setPicked] = useState(null);
   const [flash, setFlash] = useState(false);
+  const [drag, setDrag] = useState(null); /* {cell, dx, dy} */
+  const boardRef = useRef(null);
+  const dragRef = useRef(null);
 
   const pw = 200 / cfg.cols;
   const ph = 200 / cfg.rows;
 
-  useEffect(() => {
-    setOrder(makeCells(cfg.cols, cfg.rows));
-    setPicked(null);
-  }, [round]);
-
   const solved = order.every((v, i) => v === i);
+
+  /* لوحة جديدة لكل مستوى: بنعمل الترتيب الجديد في نفس اللحظة مع تغيير المستوى،
+     فمفيش لحظة بتظهر فيها الصورة محلولة قبل ما تتبرشم */
+  const goNextRound = (nextRound) => {
+    const next = ROUNDS[nextRound];
+    setOrder(makeCells(next.cols, next.rows));
+    setPicked(null);
+    setDrag(null);
+    setRound(nextRound);
+  };
 
   useEffect(() => {
     if (!solved) return;
@@ -156,10 +164,29 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
     const timer = setTimeout(() => {
       setFlash(false);
       if (round + 1 >= ROUNDS.length) onComplete();
-      else setRound(round + 1);
+      else goNextRound(round + 1);
     }, 1100);
     return () => clearTimeout(timer);
   }, [solved]);
+
+  /* أمان: لو الصورة طلعت محلولة من أول لحظة لأي سبب، بنبرشمها تاني */
+  useEffect(() => {
+    if (order.length && order.every((v, i) => v === i)) {
+      const t = setTimeout(() => setOrder(makeCells(cfg.cols, cfg.rows)), 60);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, []);
+
+  const swap = (a, b) => {
+    if (a === b) return;
+    setOrder((prev) => {
+      const next = prev.slice();
+      [next[a], next[b]] = [next[b], next[a]];
+      return next;
+    });
+    setPicked(null);
+  };
 
   const tap = (i) => {
     playFile(clipUrl(TAP));
@@ -171,10 +198,54 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
       setPicked(null);
       return;
     }
-    const next = order.slice();
-    [next[picked], next[i]] = [next[i], next[picked]];
-    setOrder(next);
-    setPicked(null);
+    swap(picked, i);
+  };
+
+  /* السحب بالإصبع: بنمسك القطعة، بتتحرك مع الصباع، ولو سابها على قطعة تانية
+     بيتنقلوا — ولو سابها في النص أو بره اللوحة بترجع مكانها */
+  const cellUnder = (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    const cellEl = el && el.closest ? el.closest('[data-cell]') : null;
+    return cellEl ? Number(cellEl.dataset.cell) : null;
+  };
+
+  const onPointerDown = (event, cell) => {
+    if (flash) return;
+    playFile(clipUrl(TAP));
+    dragRef.current = { cell, x: event.clientX, y: event.clientY, moved: false, prevPicked: picked };
+    setDrag({ cell, dx: 0, dy: 0 });
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch (e) {
+      /* ignore */
+    }
+  };
+
+  const onPointerMove = (event) => {
+    const info = dragRef.current;
+    if (!info) return;
+    const dx = event.clientX - info.x;
+    const dy = event.clientY - info.y;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) info.moved = true;
+    setDrag({ cell: info.cell, dx, dy });
+  };
+
+  const onPointerUp = (event) => {
+    const info = dragRef.current;
+    dragRef.current = null;
+    setDrag(null);
+    if (!info) return;
+    if (!info.moved) {
+      /* دوسة عادية: أول دوسة بتختار، التانية بتأكد التبديل */
+      const prev = info.prevPicked;
+      if (prev === null || prev === undefined) setPicked(info.cell);
+      else if (prev === info.cell) setPicked(null);
+      else swap(prev, info.cell);
+      return;
+    }
+    const target = cellUnder(event.clientX, event.clientY);
+    if (target !== null && target !== info.cell) swap(info.cell, target);
+    else setPicked(null); /* رجعت مكانها */
   };
 
   return (
@@ -186,29 +257,47 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
           </span>
           <span className="flex flex-col">
             <span className="text-sm font-black">{`${scene.name} — ${ar(total)} قطع`}</span>
-            <span className="text-[0.68rem] font-bold text-ink/50">ركّب الصورة زي اللي جنبها</span>
+            <span className="text-[0.68rem] font-bold text-ink/50">اسحب القطعة لمكانها — أو دوس اتنين يتبدلوا</span>
           </span>
         </div>
         <span className="pill bg-white">🧩</span>
       </div>
 
-      <div className="brutal relative mx-auto mb-4 aspect-square w-full max-w-[340px] overflow-hidden bg-white p-1.5">
+      <div className="brutal relative mx-auto mb-4 aspect-square w-full max-w-[340px] overflow-hidden bg-white p-1.5" ref={boardRef}>
         <div
-          className="relative grid h-full w-full gap-1"
+          className="relative grid h-full w-full touch-none gap-1"
           style={{ gridTemplateColumns: `repeat(${cfg.cols}, minmax(0,1fr))`, gridTemplateRows: `repeat(${cfg.rows}, minmax(0,1fr))` }}
         >
           {order.map((piece, cell) => {
             const px = (piece % cfg.cols) * pw;
             const py = Math.floor(piece / cfg.cols) * ph;
             const isPicked = picked === cell;
+            const isDragging = drag && drag.cell === cell;
             return (
               <button
                 key={`c${cell}`}
                 type="button"
                 data-cell={cell}
                 data-piece={piece}
-                onClick={() => tap(cell)}
-                className={`relative overflow-hidden rounded-md border-[3px] transition-transform ${
+                onPointerDown={(e) => onPointerDown(e, cell)}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+                onClick={(e) => {
+                  /* لو السحب اشتغل، منعملش دوسة تانية */
+                  if (e.detail === 0) tap(cell);
+                }}
+                style={
+                  isDragging
+                    ? {
+                        transform: `translate(${drag.dx}px, ${drag.dy}px) scale(1.06)`,
+                        zIndex: 20,
+                        position: 'relative',
+                        boxShadow: '0 10px 0 rgba(20,34,74,0.25)',
+                      }
+                    : undefined
+                }
+                className={`relative touch-none overflow-hidden rounded-md border-[3px] transition-transform ${
                   isPicked ? 'border-sun ring-4 ring-sun' : 'border-ink'
                 } ${flash ? 'ring-4 ring-leaf' : ''}`}
               >

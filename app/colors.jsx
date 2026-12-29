@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COLORS } from './data';
-import { clipUrl, playFile, playPraise, playWrong, useClip } from './audio';
+import { clipUrl, playAfterCurrent, playFile, playPraise, playWrong, useClip } from './audio';
 import { ActivityShell, BackButton, Celebration, ScreenShell, SectionTitle, Toast } from './shared';
 
 const INK = '#14224A';
@@ -229,7 +229,7 @@ export function ColorTrainActivity({ onStar, onComplete, onBack }) {
       setGood(color.key);
       setFlash(true);
       onStar();
-      setTimeout(() => playColor(color), 700);
+      playAfterCurrent(clipUrl(color.audio));
       setTimeout(() => {
         setFlash(false);
         setGood(null);
@@ -319,7 +319,7 @@ export function ColorCardsActivity({ onStar, onComplete, onBack }) {
       setFlipped([]);
       setFlash(true);
       onStar();
-      playColor(a.color);
+      playAfterCurrent(clipUrl(a.color.audio));
       setTimeout(() => setFlash(false), 700);
       if (nextMatched.length === cards.length) {
         setTimeout(() => onComplete(), 900);

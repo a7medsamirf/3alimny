@@ -15,7 +15,7 @@ import {
   stripDiacritics,
 } from './data';
 import { ActivityShell, SpeakerButton, Toast } from './shared';
-import { playWrong } from './audio';
+import { clipUrl, playAfterCurrent, playFile, playWrong } from './audio';
 
 function chunk(list, size) {
   const out = [];
@@ -698,13 +698,7 @@ export function ListenActivity({ level, onStar, onComplete, onBack }) {
   const [flash, setFlash] = useState(false);
 
   const playClip = useCallback(() => {
-    try {
-      const el = new Audio(`/audio/${question.target.audio}.mp3`);
-      const p = el.play();
-      if (p && p.catch) p.catch(() => {});
-    } catch (e) {
-      /* ignore */
-    }
+    playFile(clipUrl(question.target.audio));
   }, [question]);
 
   useEffect(() => {
@@ -869,13 +863,7 @@ export function TapCountActivity({ level, onStar, onComplete, onBack }) {
     if (next.length === total) {
       setFlash(true);
       onStar();
-      try {
-        const el = new Audio(`/audio/num-${String(total).padStart(2, '0')}.mp3`);
-        const p = el.play();
-        if (p && p.catch) p.catch(() => {});
-      } catch (e) {
-        /* ignore */
-      }
+      playAfterCurrent(clipUrl(`num-${String(total).padStart(2, '0')}`));
       setTimeout(() => {
         setFlash(false);
         setTapped([]);

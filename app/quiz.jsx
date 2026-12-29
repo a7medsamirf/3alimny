@@ -4,7 +4,7 @@
    كل سؤال نوعه مكتوب فوقه، والصوت بيتشغّل لوحده، وفيه زرار «اسمع تاني».
    الغلط بيعلّم الخيار الغلط ويسيبه يحاول تاني — مش بيقفل السؤال. */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clipUrl, playFile, playPraise, playWrong } from './audio';
 import { ActivityShell, Toast } from './shared';
 import { ANIMALS, COLORS, LETTERS, NUMBERS } from './data';
@@ -227,14 +227,16 @@ export function QuizActivity({ onStar, onComplete, onBack }) {
     if (q.audio) playFile(clipUrl(q.audio));
   }, [q]);
 
+  const promptTimer = useRef(null);
   useEffect(() => {
     if (!q.audio) return undefined;
-    const t = setTimeout(playPrompt, 450);
-    return () => clearTimeout(t);
+    promptTimer.current = setTimeout(playPrompt, 450);
+    return () => clearTimeout(promptTimer.current);
   }, [q, playPrompt]);
 
   const tap = (option) => {
     if (flash) return;
+    clearTimeout(promptTimer.current);
     playFile(clipUrl(TAP));
     if (option.right) {
       setFlash(true);

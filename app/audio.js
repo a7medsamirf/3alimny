@@ -36,10 +36,13 @@ export function stopVoice() {
   }
 }
 
+let seqToken = 0;
+
 export function playFile(src) {
   if (!src) return;
   const el = voice();
   if (!el) return;
+  seqToken += 1;
   try {
     el.pause();
     el.currentTime = 0;
@@ -49,6 +52,23 @@ export function playFile(src) {
   } catch (e) {
     /* silence: audio must never break the lesson */
   }
+}
+
+/* بيشغّل ملف بعد ما اللي شغال دلوقتي يخلص — بدل ما يقطعه أو يتراكب معاه.
+   لو حصل أي تشغيل جديد في النص، الطلب القديم بيتلغي. */
+export function playAfterCurrent(src) {
+  if (!src) return;
+  const el = voice();
+  if (!el || el.paused || el.ended) {
+    playFile(src);
+    return;
+  }
+  const token = seqToken;
+  const onEnd = () => {
+    if (seqToken !== token) return;
+    playFile(src);
+  };
+  el.addEventListener('ended', onEnd, { once: true });
 }
 
 /* ------------------------------------------------------- تشجيع وتصحيح */
