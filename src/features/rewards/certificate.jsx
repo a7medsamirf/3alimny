@@ -4,10 +4,10 @@
    بتتفتح من شاشة الأهل، والاسم اختياري — لو مفيش اسم بتكتب «بطل علّمني». */
 
 import { useState } from 'react';
-import { arabicNumber } from './data';
-import { BackButton, NumText, ScreenShell } from './shared';
-import { daysText, streakDays, totalDays } from './daily';
-import { STICKERS } from './stickers';
+import { arabicNumber } from '@/data/curriculum';
+import { BackButton, NumText, ScreenShell } from '@/components/ui';
+import { daysText, streakDays, totalDays } from '@/features/rewards/daily';
+import { STICKERS } from '@/features/rewards/stickers';
 
 const MONTHS = [
   'يناير',

@@ -1,5 +1,5 @@
-import { BRAND } from '../brand';
-import { COLORS, GAMES_TOTAL, LETTERS, MADD, NUMBERS, arabicNumber } from '../data';
+import { BRAND } from '@/config/brand';
+import { COLORS, GAMES_TOTAL, LETTERS, MADD, NUMBERS, arabicNumber } from '@/data/curriculum';
 
 export const metadata = {
   title: `${BRAND.ar} — ${BRAND.tagline}`,

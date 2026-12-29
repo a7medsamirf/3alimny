@@ -5,8 +5,8 @@
    الآلة: زايلوفون ٨ نغمات، النغمة ملف mp3 مولّد (مش صوت بشري). */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { clipUrl, playFile, playPraise } from './audio';
-import { ActivityShell, Toast } from './shared';
+import { clipUrl, playFile, playPraise } from '@/lib/audio';
+import { ActivityShell, Toast } from '@/components/ui';
 
 const INK = '#14224A';
 const TAP = 'ui/tap';

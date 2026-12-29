@@ -1,6 +1,6 @@
 'use client';
 
-import { DotsActivity, FirstLetterActivity, CountMatchActivity, FindActivity, MatchActivity, MemoryActivity, OddActivity, OrderActivity, TapCountActivity, TraceActivity, WordOrderActivity, ListenActivity, ColorActivity } from './activities';
+import { DotsActivity, FirstLetterActivity, CountMatchActivity, FindActivity, MatchActivity, MemoryActivity, OddActivity, OrderActivity, TapCountActivity, TraceActivity, WordOrderActivity, ListenActivity, ColorActivity } from '@/features/games/activities';
 import {
   AddActivity,
   BalloonsActivity,
@@ -15,12 +15,12 @@ import {
   SizeCompareActivity,
   SpellActivity,
   WordPicActivity,
-} from './games2';
-import { ColorCardsActivity, ColorTrainActivity } from './colors';
-import { AnimalSoundActivity, BabyMatchActivity, WildFarmActivity } from './animals';
-import { MusicActivity, PuzzleActivity } from './play';
-import { QuizActivity } from './quiz';
-import { FirstSoundActivity, SoundHuntActivity } from './phonics';
+} from '@/features/games/games2';
+import { ColorCardsActivity, ColorTrainActivity } from '@/features/colors/ColorsFeature';
+import { AnimalSoundActivity, BabyMatchActivity, WildFarmActivity } from '@/features/animals/AnimalsFeature';
+import { MusicActivity, PuzzleActivity } from '@/features/games/play';
+import { QuizActivity } from '@/features/games/quiz';
+import { FirstSoundActivity, SoundHuntActivity } from '@/features/games/phonics';
 
 const REGISTRY = {
   trace: TraceActivity,

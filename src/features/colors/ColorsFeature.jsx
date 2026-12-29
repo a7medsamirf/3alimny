@@ -5,9 +5,9 @@
    الرسم كله SVG مولّد هنا (مسارات وأشكال) — مفيش صور خارجية. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { COLORS } from './data';
-import { clipUrl, playAfterCurrent, playFile, playPraise, playWrong, useClip } from './audio';
-import { ActivityShell, BackButton, Celebration, ScreenShell, SectionTitle, Toast } from './shared';
+import { COLORS } from '@/data/curriculum';
+import { clipUrl, playAfterCurrent, playFile, playPraise, playWrong, useClip } from '@/lib/audio';
+import { ActivityShell, BackButton, Celebration, ScreenShell, SectionTitle, Toast } from '@/components/ui';
 
 const INK = '#14224A';
 const PAPER = '#FFFFFF';

@@ -3,7 +3,7 @@
 /* مهمة اليوم وسلسلة الأيام.
    كل حاجة محسوبة من تاريخ الجهاز نفسه — مفيش سيرفر ومفيش حساب. */
 
-import { SKILL_GAMES } from './data';
+import { SKILL_GAMES } from '@/data/curriculum';
 
 /* مفتاح اليوم المحلي: YYYY-MM-DD */
 export function dayKey(date = new Date()) {

@@ -3,10 +3,10 @@
 /* أنشطة إضافية — كلها باللمس، بنفس لغة التصميم */
 
 import { useMemo, useState } from 'react';
-import { LETTERS, NUMBERS, arabicNumber, levelItems, pickOne, shuffle } from './data';
-import { ActivityShell, Toast } from './shared';
-import { playWrong } from './audio';
-import { TraceBoard } from './activities';
+import { LETTERS, NUMBERS, arabicNumber, levelItems, pickOne, shuffle } from '@/data/curriculum';
+import { ActivityShell, Toast } from '@/components/ui';
+import { playWrong } from '@/lib/audio';
+import { TraceBoard } from '@/features/games/activities';
 
 /* ------------------------------------------------------------ helpers */
 

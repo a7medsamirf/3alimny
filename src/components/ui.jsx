@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { playCelebrate, useClip } from './audio';
-import { BRAND } from './brand';
-import { LANGS, useLang } from './i18n';
-import { arabicNumber } from './data';
+import { playCelebrate, useClip } from '@/lib/audio';
+import { BRAND } from '@/config/brand';
+import { LANGS, useLang } from '@/lib/i18n';
+import { arabicNumber } from '@/data/curriculum';
 
 export function ScreenShell({ children }) {
   return <div className="pb-1">{children}</div>;

@@ -7,9 +7,9 @@
    كل الأسئلة من الملفات المسجّلة الموجودة — مفيش صوت متولّد. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { clipUrl, playFile, playPraise, playWrong } from './audio';
-import { ActivityShell, Toast } from './shared';
-import { LETTERS } from './data';
+import { clipUrl, playFile, playPraise, playWrong } from '@/lib/audio';
+import { ActivityShell, Toast } from '@/components/ui';
+import { LETTERS } from '@/data/curriculum';
 
 const TAP = 'ui/tap';
 const ROUNDS = 6;

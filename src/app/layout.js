@@ -1,6 +1,6 @@
 import './globals.css';
-import { BRAND } from './brand';
-import { ServiceWorker } from './sw-register';
+import { BRAND } from '@/config/brand';
+import { ServiceWorker } from '@/components/ServiceWorker';
 
 export const metadata = {
   title: `${BRAND.ar} · ${BRAND.en} — ${BRAND.tagline}`,

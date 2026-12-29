@@ -4,11 +4,11 @@
    مفيش أي حاجة بتتبعت للنت — كل الأرقام جاية من localStorage. */
 
 import { useMemo, useState } from 'react';
-import { clipUrl, playFile } from './audio';
-import { ACTIVITIES, arabicNumber, LETTERS, NUMBERS } from './data';
-import { BackButton, NumText, ScreenShell } from './shared';
-import { STICKERS } from './stickers';
-import { daysText, streakDays, totalDays } from './daily';
+import { clipUrl, playFile } from '@/lib/audio';
+import { ACTIVITIES, arabicNumber, LETTERS, NUMBERS } from '@/data/curriculum';
+import { BackButton, NumText, ScreenShell } from '@/components/ui';
+import { STICKERS } from '@/features/rewards/stickers';
+import { daysText, streakDays, totalDays } from '@/features/rewards/daily';
 
 const TAP = 'ui/tap';
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];

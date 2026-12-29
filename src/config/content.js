@@ -1,8 +1,8 @@
 /* موديل المحتوى: كل منهج معلّق على لغة.
    العربي جاهز. الإنجليزي محجوز بنفس الشكل — بيتضاف من غير ما نلمس الشاشات. */
 
-import { ACTIVITIES, ANIMALS, BABY_PAIRS, COLORS, LETTERS, LEVELS, MADD, NUMBERS, arabicNumber } from './data';
-import { DEFAULT_LANG, LANGS } from './i18n';
+import { ACTIVITIES, ANIMALS, BABY_PAIRS, COLORS, LETTERS, LEVELS, MADD, NUMBERS, arabicNumber } from '@/data/curriculum';
+import { DEFAULT_LANG, LANGS } from '@/lib/i18n';
 
 export const CURRICULUM = {
   ar: {

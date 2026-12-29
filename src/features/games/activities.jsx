@@ -13,9 +13,9 @@ import {
   pickOne,
   shuffle,
   stripDiacritics,
-} from './data';
-import { ActivityShell, SpeakerButton, Toast } from './shared';
-import { clipUrl, playAfterCurrent, playFile, playWrong } from './audio';
+} from '@/data/curriculum';
+import { ActivityShell, SpeakerButton, Toast } from '@/components/ui';
+import { clipUrl, playAfterCurrent, playFile, playWrong } from '@/lib/audio';
 
 function chunk(list, size) {
   const out = [];

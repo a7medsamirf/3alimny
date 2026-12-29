@@ -1,0 +1,430 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+import { ACTIVITIES, LEVELS, levelItems } from '@/data/curriculum';
+import { NAV_SCREENS } from '@/config/constants';
+import { getCurriculum } from '@/config/content';
+import { playPraise } from '@/lib/audio';
+import { DEFAULT_LANG, LangContext, dirOf, t as tr } from '@/lib/i18n';
+import { miniLevel } from '@/lib/progress';
+import { useProgress } from '@/hooks/useProgress';
+import { TopBar } from '@/components/ui';
+import { BottomNav } from '@/components/BottomNav';
+import { HomeScreen } from '@/features/home/HomeScreen';
+import {
+  ArabicScreen,
+  EnglishScreen,
+  LetterScreen,
+  LettersScreen,
+  MaddCardScreen,
+  MaddScreen,
+  NumberScreen,
+  NumbersScreen,
+} from '@/features/curriculum/CurriculumScreens';
+import {
+  DoneScreen,
+  LetterLesson,
+  MaddLesson,
+  MiniDoneScreen,
+  NumberLesson,
+  PathScreen,
+  ProgressScreen,
+} from '@/features/curriculum/PathScreens';
+import { GamesScreen } from '@/features/games/GamesScreen';
+import { Activity } from '@/features/games/dispatcher';
+import { ParentsScreen } from '@/features/parents/ParentsScreen';
+import { ColorCardScreen, ColoringScreen, ColorsScreen } from '@/features/colors/ColorsFeature';
+import { AnimalCardScreen, AnimalsScreen } from '@/features/animals/AnimalsFeature';
+import { StickerAlbum, StickerPopup } from '@/features/rewards/stickers';
+import { CertificateScreen } from '@/features/rewards/certificate';
+
+export function KidsApp() {
+  const [lang, setLang] = useState(DEFAULT_LANG);
+  const C = useMemo(() => getCurriculum(lang), [lang]);
+  const strings = useMemo(
+    () => ({ lang, dir: dirOf(lang), setLang, t: (key, vars) => tr(lang, key, vars) }),
+    [lang]
+  );
+
+  const [screen, setScreen] = useState('home');
+  const [levelIndex, setLevelIndex] = useState(0);
+  const [step, setStep] = useState(0);
+  const [earned, setEarned] = useState(0);
+  const [letterId, setLetterId] = useState(1);
+  const [numberN, setNumberN] = useState(0);
+  const [maddId, setMaddId] = useState(1);
+  const [colorIndex, setColorIndex] = useState(0);
+  const [animalIndex, setAnimalIndex] = useState(0);
+  const [session, setSession] = useState(null);
+  const [sessionStars, setSessionStars] = useState(0);
+  const [sessionKey, setSessionKey] = useState(0);
+  const [stickersBack, setStickersBack] = useState('home');
+
+  const {
+    progress,
+    today,
+    newSticker,
+    addStar: incrementStars,
+    recordGameComplete,
+    setLevelPos,
+    markLevelComplete,
+    setChildName,
+    resetProgress,
+    dismissSticker,
+  } = useProgress(screen);
+
+  const level = LEVELS[levelIndex];
+  const items = useMemo(() => (level ? levelItems(level) : []), [level]);
+  const total = items.length;
+
+  const addStar = useCallback(() => {
+    playPraise();
+    setEarned((e) => e + 1);
+    incrementStars();
+  }, [incrementStars]);
+
+  const addSessionStar = useCallback(() => {
+    playPraise();
+    setSessionStars((s) => s + 1);
+    incrementStars();
+  }, [incrementStars]);
+
+  /* نهاية لعبة مستقلة: نسجّل إنها اتلعبت عشان تقرير الأهل يبان فيه */
+  const finishGame = useCallback(() => {
+    setScreen('miniDone');
+    const activity = session ? session.level.activity : null;
+    recordGameComplete(activity);
+  }, [session, recordGameComplete]);
+
+  const openLevel = useCallback(
+    (index) => {
+      const target = LEVELS[index];
+      if (!target) return;
+      const resume = progress.pos[target.id] || 0;
+      setLevelIndex(index);
+      setStep(Math.min(resume, levelItems(target).length - 1));
+      setEarned(0);
+      setScreen('lesson');
+    },
+    [progress.pos]
+  );
+
+  const startGame = useCallback((activity, seed = 0, back = 'games') => {
+    setSession({ level: miniLevel(activity, seed), back });
+    setSessionStars(0);
+    setSessionKey((k) => k + 1);
+    setScreen('session');
+  }, []);
+
+  const nextLesson = () => {
+    if (step + 1 >= total) {
+      setLevelPos(level.id, 0);
+      setScreen('activity');
+      return;
+    }
+    setStep((s) => s + 1);
+    setLevelPos(level.id, step + 1);
+  };
+
+  const leaveLesson = () => {
+    setLevelPos(level.id, step);
+    setScreen('path');
+  };
+
+  const finishLevel = () => {
+    markLevelComplete(level.id);
+    setScreen('done');
+  };
+
+  const showNav = NAV_SCREENS.includes(screen);
+
+  return (
+    <LangContext.Provider value={strings}>
+      <main dir={strings.dir} className="min-h-screen bg-night bg-dots px-3 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-3 md:pb-6">
+        <div className="mx-auto w-full max-w-xl rounded-[26px] border-[3px] border-ink bg-cream p-3 shadow-hardlg">
+          <div className="no-print">
+            <TopBar stars={progress.stars} onParents={() => setScreen('parents')} />
+          </div>
+          <div className="mt-3">
+            {screen === 'home' && (
+              <HomeScreen
+                progress={progress}
+                onLetters={() => setScreen('letters')}
+                onNumbers={() => setScreen('numbers')}
+                onMadd={() => setScreen('madd')}
+                onGames={() => setScreen('games')}
+                onPath={() => setScreen('path')}
+                onProgress={() => setScreen('progress')}
+                onQuick={(game) => startGame(game, 0, 'home')}
+                onStickers={() => {
+                  setStickersBack('home');
+                  setScreen('stickers');
+                }}
+                today={today}
+                onDaily={() => startGame(today.activity, 0, 'home')}
+                onArabic={() => setScreen('arabic')}
+                onEnglish={() => setScreen('english')}
+                levels={C.levels}
+              />
+            )}
+
+            {screen === 'arabic' && (
+              <ArabicScreen
+                letters={C.letters}
+                numbers={C.numbers}
+                madd={C.madd}
+                colors={C.colors}
+                animals={C.animals}
+                onLetters={() => setScreen('letters')}
+                onNumbers={() => setScreen('numbers')}
+                onMadd={() => setScreen('madd')}
+                onColors={() => setScreen('colors')}
+                onAnimals={() => setScreen('animals')}
+                onPath={() => setScreen('path')}
+                onBack={() => setScreen('home')}
+              />
+            )}
+
+            {screen === 'colors' && (
+              <ColorsScreen
+                colors={C.colors}
+                onPick={(color) => {
+                  const found = C.colors.findIndex((c) => c.key === color.key);
+                  setColorIndex(found < 0 ? 0 : found);
+                  setScreen('color');
+                }}
+                onColoring={() => setScreen('coloring')}
+                onBack={() => setScreen('arabic')}
+              />
+            )}
+
+            {screen === 'color' && (
+              <ColorCardScreen
+                colors={C.colors}
+                index={colorIndex}
+                onStep={setColorIndex}
+                onPlay={(game) => startGame(game, 0, 'color')}
+                onColoring={() => setScreen('coloring')}
+                onBack={() => setScreen('colors')}
+              />
+            )}
+
+            {screen === 'coloring' && <ColoringScreen onBack={() => setScreen('colors')} />}
+
+            {screen === 'animals' && (
+              <AnimalsScreen
+                animals={C.animals}
+                onPick={(animal) => {
+                  const found = C.animals.findIndex((a) => a.slug === animal.slug);
+                  setAnimalIndex(found < 0 ? 0 : found);
+                  setScreen('animal');
+                }}
+                onBack={() => setScreen('arabic')}
+              />
+            )}
+
+            {screen === 'animal' && (
+              <AnimalCardScreen
+                animals={C.animals}
+                index={animalIndex}
+                onStep={setAnimalIndex}
+                onPlay={(game) => startGame(game, 0, 'animal')}
+                onBack={() => setScreen('animals')}
+              />
+            )}
+
+            {screen === 'english' && <EnglishScreen onBack={() => setScreen('home')} />}
+
+            {screen === 'letters' && (
+              <LettersScreen
+                letters={C.letters}
+                levels={C.levels}
+                onPick={(id) => {
+                  setLetterId(id);
+                  setScreen('letter');
+                }}
+                onBack={() => setScreen('home')}
+              />
+            )}
+
+            {screen === 'letter' && (
+              <LetterScreen
+                letterId={letterId}
+                onPlay={(game, seed) => startGame(game, seed, 'letter')}
+                onStep={(id) => setLetterId(id)}
+                onBack={() => setScreen('letters')}
+              />
+            )}
+
+            {screen === 'numbers' && (
+              <NumbersScreen
+                numbers={C.numbers}
+                onPick={(n) => {
+                  setNumberN(n);
+                  setScreen('number');
+                }}
+                onBack={() => setScreen('home')}
+              />
+            )}
+
+            {screen === 'number' && (
+              <NumberScreen
+                n={numberN}
+                onPlay={(game, seed) => startGame(game, seed, 'number')}
+                onBack={() => setScreen('numbers')}
+              />
+            )}
+
+            {screen === 'madd' && (
+              <MaddScreen
+                madd={C.madd}
+                onPick={(id) => {
+                  setMaddId(id);
+                  setScreen('maddCard');
+                }}
+                onBack={() => setScreen('home')}
+              />
+            )}
+
+            {screen === 'maddCard' && (
+              <MaddCardScreen
+                maddId={maddId}
+                onPlay={(game, seed) => startGame(game, seed, 'maddCard')}
+                onBack={() => setScreen('madd')}
+              />
+            )}
+
+            {screen === 'games' && (
+              <GamesScreen onPlay={(game) => startGame(game, 0, 'games')} onBack={() => setScreen('home')} />
+            )}
+
+            {screen === 'session' && session && (
+              <Activity
+                key={`${session.level.id}-${sessionKey}`}
+                level={session.level}
+                onStar={addSessionStar}
+                onComplete={finishGame}
+                onBack={() => setScreen(session.back)}
+              />
+            )}
+
+            {screen === 'miniDone' && session && (
+              <MiniDoneScreen
+                title={ACTIVITIES[session.level.activity].name}
+                earned={sessionStars}
+                onAgain={() => startGame(session.level.activity, 0, session.back)}
+                onBack={() => setScreen(session.back)}
+              />
+            )}
+
+            {screen === 'stickers' && (
+              <StickerAlbum progress={progress} onBack={() => setScreen(stickersBack)} />
+            )}
+
+            {screen === 'parents' && (
+              <ParentsScreen
+                progress={progress}
+                levels={LEVELS}
+                onBack={() => setScreen('home')}
+                onReset={resetProgress}
+                onCertificate={() => setScreen('certificate')}
+              />
+            )}
+
+            {screen === 'certificate' && (
+              <CertificateScreen
+                progress={progress}
+                levels={C.levels}
+                onBack={() => setScreen('parents')}
+                onName={setChildName}
+              />
+            )}
+
+            {screen === 'path' && (
+              <PathScreen
+                progress={progress}
+                levels={C.levels}
+                onOpen={openLevel}
+                onStickers={() => {
+                  setStickersBack('path');
+                  setScreen('stickers');
+                }}
+                onBack={() => setScreen('home')}
+              />
+            )}
+
+            {screen === 'progress' && (
+              <ProgressScreen progress={progress} levels={C.levels} onBack={() => setScreen('home')} onOpen={openLevel} />
+            )}
+
+            {screen === 'lesson' && level && (
+              <>
+                {level.kind === 'letters' && (
+                  <LetterLesson
+                    key={`l-${items[step].id}`}
+                    item={items[step]}
+                    color={level.color}
+                    step={step + 1}
+                    total={total}
+                    onNext={nextLesson}
+                    onBack={leaveLesson}
+                  />
+                )}
+                {level.kind === 'numbers' && (
+                  <NumberLesson
+                    key={`n-${items[step].n}`}
+                    item={items[step]}
+                    color={level.color}
+                    step={step + 1}
+                    total={total}
+                    onNext={nextLesson}
+                    onBack={leaveLesson}
+                  />
+                )}
+                {level.kind === 'madd' && (
+                  <MaddLesson
+                    key={`m-${items[step].id}`}
+                    item={items[step]}
+                    color={level.color}
+                    step={step + 1}
+                    total={total}
+                    onNext={nextLesson}
+                    onBack={leaveLesson}
+                  />
+                )}
+              </>
+            )}
+
+            {screen === 'activity' && level && (
+              <Activity
+                key={level.id}
+                level={level}
+                onStar={addStar}
+                onComplete={finishLevel}
+                onBack={() => setScreen('path')}
+              />
+            )}
+
+            {screen === 'done' && level && (
+              <DoneScreen
+                level={level}
+                earned={earned}
+                nextLevel={LEVELS[levelIndex + 1] || null}
+                onNext={() => openLevel(levelIndex + 1)}
+                onPath={() => setScreen('path')}
+              />
+            )}
+          </div>
+        </div>
+        <div className="no-print">{showNav ? <BottomNav screen={screen} onGo={setScreen} /> : null}</div>
+        {newSticker && newSticker.sticker ? (
+          <StickerPopup
+            sticker={newSticker.sticker}
+            extra={newSticker.extra}
+            onClose={dismissSticker}
+          />
+        ) : null}
+      </main>
+    </LangContext.Provider>
+  );
+}

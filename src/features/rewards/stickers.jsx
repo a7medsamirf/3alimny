@@ -5,10 +5,10 @@
    عشان الطفل يعرف هو رايح على إيه، مش بيخمّن. */
 
 import { useEffect } from 'react';
-import { clipUrl, playCelebrate, playFile, playPraise } from './audio';
-import { GAMES_TOTAL, arabicNumber } from './data';
-import { streakDays } from './daily';
-import { BackButton, NumText, ScreenShell } from './shared';
+import { clipUrl, playCelebrate, playFile, playPraise } from '@/lib/audio';
+import { GAMES_TOTAL, arabicNumber } from '@/data/curriculum';
+import { streakDays } from '@/features/rewards/daily';
+import { BackButton, NumText, ScreenShell } from '@/components/ui';
 
 const TAP = 'ui/tap';
 const tapSound = () => playFile(clipUrl(TAP));

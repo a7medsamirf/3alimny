@@ -4,9 +4,9 @@
    صوت اسم الحيوان دايمًا موجود؛ زرار «صوت الحيوان» بيظهر بس لو فيه ملف مسجّل بترخيص واضح. */
 
 import { useEffect, useMemo, useState } from 'react';
-import { ANIMALS, BABY_PAIRS } from './data';
-import { clipUrl, playFile, playWrong, useClip } from './audio';
-import { ActivityShell, BackButton, ScreenShell, Toast } from './shared';
+import { ANIMALS, BABY_PAIRS } from '@/data/curriculum';
+import { clipUrl, playFile, playWrong, useClip } from '@/lib/audio';
+import { ActivityShell, BackButton, ScreenShell, Toast } from '@/components/ui';
 
 function shuffle(arr) {
   const a = arr.slice();

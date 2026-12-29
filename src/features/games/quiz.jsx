@@ -5,9 +5,9 @@
    الغلط بيعلّم الخيار الغلط ويسيبه يحاول تاني — مش بيقفل السؤال. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { clipUrl, playFile, playPraise, playWrong } from './audio';
-import { ActivityShell, Toast } from './shared';
-import { ANIMALS, COLORS, LETTERS, NUMBERS } from './data';
+import { clipUrl, playFile, playPraise, playWrong } from '@/lib/audio';
+import { ActivityShell, Toast } from '@/components/ui';
+import { ANIMALS, COLORS, LETTERS, NUMBERS } from '@/data/curriculum';
 
 const TAP = 'ui/tap';
 

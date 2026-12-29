@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { AUDIO } from './data';
+import { AUDIO } from '@/data/curriculum';
 
 export function clipUrl(name) {
   if (!name) return null;

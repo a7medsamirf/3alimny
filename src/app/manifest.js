@@ -1,4 +1,4 @@
-import { BRAND } from './brand';
+import { BRAND } from '@/config/brand';
 
 export const dynamic = 'force-static';
 
