@@ -1,5 +1,6 @@
 import './globals.css';
 import { BRAND } from './brand';
+import { ServiceWorker } from './sw-register';
 
 export const metadata = {
   title: `${BRAND.ar} · ${BRAND.en} — ${BRAND.tagline}`,
@@ -31,7 +32,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ar" dir="rtl">
-      <body className="font-arabic bg-cream text-ink antialiased">{children}</body>
+      <body className="font-arabic bg-cream text-ink antialiased">
+        {children}
+        <ServiceWorker />
+      </body>
     </html>
   );
 }

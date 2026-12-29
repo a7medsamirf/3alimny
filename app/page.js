@@ -1,12 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ACTIVITIES, LETTERS, LEVELS, MADD, NUMBERS, arabicNumber, levelItems } from './data';
+import { ACTIVITIES, ANIMALS, COLORS, GAMES_TOTAL, LETTERS, LEVELS, MADD, NUMBERS, SKILL_GAMES, arabicNumber, levelItems, starsText } from './data';
 import { useClip, playPraise } from './audio';
 import { Activity } from './dispatcher';
 import { DEFAULT_LANG, LangContext, LANGS, dirOf, t as tr, useLang } from './i18n';
 import { getCurriculum } from './content';
-import { BackButton, NextButton, ProgressBar, ScreenShell, SectionTitle, SpeakerButton, StarBadge, TopBar } from './shared';
+import { BackButton, Celebration, NextButton, NumText, ProgressBar, ScreenShell, SectionTitle, SpeakerButton, StarBadge, TopBar } from './shared';
+import { ParentsScreen } from './parents';
+import { ColorCardScreen, ColoringScreen, ColorsScreen } from './colors';
+import { AnimalCardScreen, AnimalsScreen } from './animals';
+import { STICKERS, StickerAlbum, StickerPopup, stickerCount, unlockedIds } from './stickers';
+import { dailyGame, dayKey, daysText, isTodayDone, streakDays } from './daily';
+import { CertificateScreen } from './certificate';
 
 const STORAGE_KEY = '3alimny-progress-v1';
 const LEGACY_STORAGE_KEY = 'kids-app-progress-v3';
@@ -15,12 +21,12 @@ const LETTER_GAMES = ['trace', 'match', 'odd', 'first', 'find', 'order', 'word',
 const NUMBER_GAMES = ['tapcount', 'countmatch', 'dots', 'numpad', 'balloons', 'seq', 'add', 'moreless', 'ntrace'];
 const MADD_GAMES = ['listen', 'color'];
 const LOGIC_GAMES = ['patterns', 'shapes', 'findcolor', 'sizecmp', 'missing'];
+const COLOR_GAMES = ['colortrain', 'colorcards'];
+const ANIMAL_GAMES = ['animalsound', 'wildfarm', 'babymatch'];
 const ALL_GAMES = [...LETTER_GAMES, ...NUMBER_GAMES, ...MADD_GAMES, ...LOGIC_GAMES];
-/* قسم الألعاب: ألعاب مهارات — مش تدريبات حروف */
-const SKILL_GAMES = ['patterns', 'shapes', 'findcolor', 'sizecmp', 'missing', 'memory', 'odd', 'order', 'countmatch', 'balloons', 'moreless', 'add', 'seq'];
 
 function emptyProgress() {
-  return { stars: 0, completed: {}, pos: {} };
+  return { stars: 0, completed: {}, pos: {}, plays: {}, stickers: {}, days: {}, name: '', lastAt: null };
 }
 
 function readProgress() {
@@ -32,6 +38,11 @@ function readProgress() {
       stars: Number(parsed.stars) || 0,
       completed: parsed.completed && typeof parsed.completed === 'object' ? parsed.completed : {},
       pos: parsed.pos && typeof parsed.pos === 'object' ? parsed.pos : {},
+      plays: parsed.plays && typeof parsed.plays === 'object' ? parsed.plays : {},
+      stickers: parsed.stickers && typeof parsed.stickers === 'object' ? parsed.stickers : {},
+      days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+      name: typeof parsed.name === 'string' ? parsed.name.slice(0, 24) : '',
+      lastAt: Number(parsed.lastAt) || null,
     };
   } catch (e) {
     return emptyProgress();
@@ -87,6 +98,7 @@ const NAV = [
 
 const NAV_SCREENS = [
   'home', 'arabic', 'english', 'letters', 'letter', 'numbers', 'number', 'madd', 'maddCard', 'games', 'path', 'progress',
+  'colors', 'color', 'coloring', 'animals', 'animal', 'miniDone', 'done',
 ];
 
 function BottomNav({ screen, onGo }) {
@@ -125,10 +137,10 @@ function BottomNav({ screen, onGo }) {
 
 
 const PATH_TILES = [
-  { key: 'letters', color: 'bg-bubble', art: 'أ ب ت', title: 'الحروف', sub: '28 حرف', tag: 'من أ لـ ر' },
-  { key: 'numbers', color: 'bg-aqua', art: '١ ٢ ٣', title: 'الأرقام', sub: 'من 0 لـ 20', tag: 'عدّ' },
-  { key: 'madd', color: 'bg-grape', art: 'با', title: 'المد', sub: 'با · بو · بي', tag: '6 حروف' },
-  { key: 'games', color: 'bg-leaf', art: '🎮', title: 'الأنشطة', sub: '13 لعبة', tag: 'الكل' },
+  { key: 'letters', color: 'bg-bubble', art: 'أ ب ت', title: 'الحروف', sub: '٢٨ حرف', tag: 'من أ لـ ي' },
+  { key: 'numbers', color: 'bg-aqua', art: '١ ٢ ٣', title: 'الأرقام', sub: 'من ٠ لـ ٢٠', tag: 'عدّ' },
+  { key: 'madd', color: 'bg-grape', art: 'با', title: 'المد', sub: 'با · بو · بي', tag: '٦ حروف' },
+  { key: 'games', color: 'bg-leaf', art: '🎮', title: 'الأنشطة', sub: `${arabicNumber(SKILL_GAMES.length)} لعبة`, tag: 'الكل' },
 ];
 
 const GAME_COLORS = {
@@ -140,18 +152,23 @@ const GAME_COLORS = {
   balloons: 'bg-aqua', seq: 'bg-aqua', add: 'bg-aqua', moreless: 'bg-aqua', ntrace: 'bg-aqua',
   patterns: 'bg-tangerine', shapes: 'bg-tangerine', findcolor: 'bg-tangerine',
   sizecmp: 'bg-tangerine', missing: 'bg-tangerine',
+  colortrain: 'bg-leaf', colorcards: 'bg-leaf',
+  puzzle: 'bg-grape', music: 'bg-grape', quiz: 'bg-bubble',
 };
 
 const AREAS = [
-  { key: 'arabic', art: 'أ', color: 'bg-bubble', title: 'العربي', sub: 'حروف وأرقام', tag: '28 حرف · 21 رقم' },
+  { key: 'arabic', art: 'أ', color: 'bg-bubble', title: 'العربي', sub: 'حروف وأرقام وألوان', tag: '٢٨ حرف · ٢١ رقم · ١٢ لون' },
   { key: 'english', art: 'A', color: 'bg-aqua', title: 'English', sub: 'لسه جاي', tag: 'قريبًا', locked: true },
-  { key: 'games', art: '🎮', color: 'bg-leaf', title: 'الألعاب', sub: 'ألعاب تنمية مهارات', tag: '13 لعبة' },
+  { key: 'games', art: '🎮', color: 'bg-leaf', title: 'الألعاب', sub: 'ألعاب تنمية مهارات', tag: `${arabicNumber(SKILL_GAMES.length)} لعبة` },
 ];
 
 const SKILL_FILTERS = [
   { key: 'all', label: 'الكل', color: 'bg-sun' },
   { key: 'thinking', label: 'تفكير', color: 'bg-tangerine' },
   { key: 'math', label: 'حساب', color: 'bg-aqua' },
+  { key: 'colors', label: 'ألوان', color: 'bg-leaf' },
+  { key: 'fun', label: 'بازل وموسيقى', color: 'bg-grape' },
+  { key: 'review', label: 'مراجعة', color: 'bg-bubble' },
 ];
 
 const MATH_GAMES = ['countmatch', 'balloons', 'moreless', 'add', 'seq'];
@@ -219,7 +236,7 @@ function StatBox({ value, label, color }) {
   );
 }
 
-function HomeScreen({ progress, onArabic, onEnglish, onLetters, onNumbers, onMadd, onGames, onPath, onQuick, onProgress, levels = LEVELS }) {
+function HomeScreen({ progress, today, onDaily, onArabic, onEnglish, onLetters, onNumbers, onMadd, onGames, onPath, onQuick, onProgress, onStickers, levels = LEVELS }) {
   const { t } = useLang();
   const done = levels.filter((l) => progress.completed[l.id]).length;
   const idx = nextLevelIndex(progress);
@@ -236,7 +253,7 @@ function HomeScreen({ progress, onArabic, onEnglish, onLetters, onNumbers, onMad
           <span className="mt-1 block text-[1.85rem] leading-[1.3]">{t('home.title2')}</span>
         </h1>
         <p className="mt-2 text-[0.72rem] font-bold leading-relaxed text-ink/65">
-          28 حرف و21 رقم و{ALL_GAMES.length} لعبة — بصوت مصري حقيقي، ومن غير نت.
+          ٢٨ حرف و٢١ رقم و{arabicNumber(GAMES_TOTAL)} لعبة — بصوت مصري حقيقي، ومن غير نت ولا إعلانات.
         </p>
         <div className="mt-3 flex items-center gap-2">
           <button type="button" onClick={onLetters} className="brutal-btn bg-sun px-4 py-2.5 text-sm font-black">
@@ -253,9 +270,55 @@ function HomeScreen({ progress, onArabic, onEnglish, onLetters, onNumbers, onMad
       </div>
 
       <button type="button" onClick={onProgress} className="mt-2.5 grid w-full grid-cols-3 gap-2">
-        <StatBox value={progress.stars} label={t('home.stars')} color="bg-sun" />
-        <StatBox value={`${done}/${levels.length}`} label={t('home.levels')} color="bg-leaf" />
-        <StatBox value={ALL_GAMES.length} label={t('home.games')} color="bg-grape" />
+        <StatBox value={arabicNumber(progress.stars)} label={t('home.stars')} color="bg-sun" />
+        <StatBox value={`${arabicNumber(done)}/${arabicNumber(levels.length)}`} label={t('home.levels')} color="bg-leaf" />
+        <StatBox value={arabicNumber(GAMES_TOTAL)} label={t('home.games')} color="bg-grape" />
+      </button>
+
+      {today ? (
+        <button
+          type="button"
+          onClick={onDaily}
+          className={`brutal-btn mt-2.5 flex w-full items-center gap-2.5 p-2.5 text-right ${
+            today.done ? 'bg-leaf' : 'bg-tangerine'
+          }`}
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[3px] border-ink bg-white text-xl">
+            {today.emoji}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-sm font-black">
+              {today.done ? 'خلصت مهمة اليوم ✓' : `مهمة اليوم: ${today.name}`}
+            </span>
+            <span className="block truncate text-[0.72rem] font-bold text-ink/70">
+              <NumText
+                text={
+                  today.done
+                    ? `سلسلة: ${daysText(today.streak)}`
+                    : `العبها النهارده — ${today.streak > 0 ? `سلسلة: ${daysText(today.streak)}` : 'لسه مفيش سلسلة'}`
+                }
+              />
+            </span>
+          </span>
+          <span className="mr-auto shrink-0 text-base">{today.done ? '✓' : '◀'}</span>
+        </button>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={onStickers}
+        className="brutal-btn mt-2.5 flex w-full items-center gap-2.5 bg-grape p-2.5 text-right"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[3px] border-ink bg-white text-xl">
+          🏅
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-black">ألبوم الستيكرات</span>
+          <span className="truncate text-[0.68rem] font-bold text-ink/65">
+            {`فتحت ${arabicNumber(stickerCount(progress))} من ${arabicNumber(STICKERS.length)}`}
+          </span>
+        </span>
+        <span className="mr-auto shrink-0 text-base">◀</span>
       </button>
 
       <SectionTitle
@@ -280,10 +343,10 @@ function HomeScreen({ progress, onArabic, onEnglish, onLetters, onNumbers, onMad
         ))}
       </div>
 
-      <SectionTitle title={t('home.journey')} sub={t('home.journey', { done, total: levels.length })} />
+      <SectionTitle title={t('home.journey')} sub={t('home.journey.sub', { done: arabicNumber(done), total: arabicNumber(levels.length) })} />
       <button type="button" onClick={onPath} className="brutal-btn flex w-full items-center gap-2.5 p-2.5 text-right">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[3px] border-ink bg-sun text-sm font-black">
-          {done}
+          {arabicNumber(done)}
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-sm font-black">{next ? `كمّل ${next.title}` : 'خلّصت كل المستويات 🏆'}</span>
@@ -354,7 +417,7 @@ function NumbersScreen({ onPick, onBack, numbers = NUMBERS }) {
             onClick={() => onPick(item.n)}
             className={`tile ${item.n <= 10 ? 'bg-aqua' : 'bg-leaf'} min-h-[5.4rem]`}
           >
-            <span className="tile-art py-2 text-[1.9rem] font-black text-white">{item.n}</span>
+            <span className="tile-art py-2 text-[1.9rem] font-black text-white">{arabicNumber(item.n)}</span>
             <span className="tile-band py-1 text-[0.58rem]">{item.word}</span>
           </button>
         ))}
@@ -439,9 +502,9 @@ function LetterScreen({ letterId, onPlay, onBack, onStep }) {
       <button
         type="button"
         onClick={name.play}
-        className="brutal-btn relative mb-4 flex w-full items-center justify-center bg-sun py-4"
+        className="brutal-btn relative mb-4 flex w-full items-center justify-center bg-sun py-5"
       >
-        <span className="text-[8rem] font-black leading-none">{item.l}</span>
+        <span className="block text-[7rem] font-black leading-[1.25]">{item.l}</span>
         <span className="pill absolute bottom-2 left-2 bg-white text-xs">🔊 دوس تسمع</span>
       </button>
 
@@ -461,6 +524,9 @@ function LetterScreen({ letterId, onPlay, onBack, onStep }) {
       <div className="brutal mb-5 bg-white p-4 text-center">
         <div className="text-7xl leading-none">{item.emoji}</div>
         <p className="mt-2 text-3xl font-black">{item.word}</p>
+        <div className="mt-3 flex justify-center">
+          <SpeakerButton name={item.wordAudio} label="اسمع الكلمة" size="sm" />
+        </div>
       </div>
 
       <p className="mb-3 text-base font-black text-ink/55">العب بالحرف ده</p>
@@ -501,7 +567,7 @@ function NumberScreen({ n, onPlay, onBack }) {
   return (
     <ScreenShell>
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 className="text-2xl font-black leading-snug sm:text-3xl">رقم {item.n}</h2>
+        <h2 className="text-2xl font-black leading-snug sm:text-3xl">رقم {arabicNumber(item.n)}</h2>
         <BackButton onClick={onBack} />
       </div>
 
@@ -510,7 +576,7 @@ function NumberScreen({ n, onPlay, onBack }) {
         onClick={clip.play}
         className="brutal mb-4 flex w-full items-center justify-center gap-6 bg-aqua py-4"
       >
-        <span className="text-[7rem] font-black leading-none">{item.n}</span>
+        <span className="text-[7rem] font-black leading-none">{arabicNumber(item.n)}</span>
         <span className="border-[3px] border-ink bg-white px-3 py-1 text-4xl font-black">
           {arabicNumber(item.n)}
         </span>
@@ -591,7 +657,10 @@ function GamesScreen({ onPlay, onBack }) {
   const list = SKILL_GAMES.filter((key) => {
     if (filter === 'all') return true;
     if (filter === 'math') return MATH_GAMES.includes(key);
-    return !MATH_GAMES.includes(key);
+    if (filter === 'colors') return COLOR_GAMES.includes(key) || key === 'findcolor';
+    if (filter === 'fun') return key === 'puzzle' || key === 'music';
+    if (filter === 'review') return key === 'quiz';
+    return !MATH_GAMES.includes(key) && !['puzzle', 'music', 'quiz'].includes(key);
   });
 
   return (
@@ -599,12 +668,14 @@ function GamesScreen({ onPlay, onBack }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <h2 className="section-title">{t('games.title')}</h2>
-          <p className="section-sub">{t('games.sub', { n: SKILL_GAMES.length })}</p>
+          <p className="section-sub">
+            {t('games.sub', { n: arabicNumber(SKILL_GAMES.length), total: arabicNumber(GAMES_TOTAL) })}
+          </p>
         </div>
         <BackButton onClick={onBack} />
       </div>
 
-      <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
+      <div className="mb-3 flex flex-wrap gap-1.5">
         {SKILL_FILTERS.map((item) => (
           <button
             key={item.key}
@@ -631,14 +702,16 @@ function GamesScreen({ onPlay, onBack }) {
 
 /* ------------------------------------------------------------- path list */
 
-function ArabicScreen({ onLetters, onNumbers, onMadd, onPath, onBack, letters = LETTERS, numbers = NUMBERS, madd = MADD }) {
+function ArabicScreen({ onLetters, onNumbers, onMadd, onColors, onAnimals, onPath, onBack, letters = LETTERS, numbers = NUMBERS, madd = MADD, colors = COLORS, animals = ANIMALS }) {
   const { t } = useLang();
   const tiles = [
-    { key: 'letters', color: 'bg-bubble', art: 'أ', title: t('letters.title'), sub: `${letters.length} ${t('home.letters.unit')}`, tag: t('home.letters.tag') },
-    { key: 'numbers', color: 'bg-aqua', art: '١', title: t('numbers.title'), sub: `${numbers.length} ${t('home.numbers.unit')}`, tag: t('home.numbers.tag') },
-    { key: 'madd', color: 'bg-grape', art: 'با', title: t('madd.title'), sub: `${madd.length} ${t('home.madd.unit')}`, tag: t('home.madd.tag') },
+    { key: 'letters', color: 'bg-bubble', art: 'أ', title: t('letters.title'), sub: `${arabicNumber(letters.length)} ${t('home.letters.unit')}`, tag: t('home.letters.tag') },
+    { key: 'numbers', color: 'bg-aqua', art: '١', title: t('numbers.title'), sub: `${arabicNumber(numbers.length)} ${t('home.numbers.unit')}`, tag: t('home.numbers.tag') },
+    { key: 'madd', color: 'bg-grape', art: 'با', title: t('madd.title'), sub: `${arabicNumber(madd.length)} ${t('home.madd.unit')}`, tag: t('home.madd.tag') },
+    { key: 'colors', color: 'bg-leaf', art: '🎨', title: t('colors.title'), sub: `${arabicNumber(colors.length)} ${t('home.colors.unit')}`, tag: t('home.colors.tag') },
+    { key: 'animals', color: 'bg-tangerine', art: '🦁', title: 'الحيوانات', sub: `${arabicNumber(animals.length)} حيوان`, tag: 'أصوات' },
   ];
-  const go = { letters: onLetters, numbers: onNumbers, madd: onMadd };
+  const go = { letters: onLetters, numbers: onNumbers, madd: onMadd, colors: onColors, animals: onAnimals };
 
   return (
     <ScreenShell>
@@ -704,7 +777,7 @@ function EnglishScreen({ onBack }) {
   );
 }
 
-function PathScreen({ progress, onOpen, onBack, levels = LEVELS }) {
+function PathScreen({ progress, onOpen, onBack, onStickers, levels = LEVELS }) {
   const { t } = useLang();
   return (
     <ScreenShell>
@@ -712,7 +785,25 @@ function PathScreen({ progress, onOpen, onBack, levels = LEVELS }) {
         <h2 className="text-2xl font-black leading-snug sm:text-3xl">{t('path.title')}</h2>
         <BackButton onClick={onBack} />
       </div>
-      <p className="mb-5 text-base font-bold text-ink/60">{t('path.sub')}</p>
+      <p className="mb-4 text-base font-bold text-ink/60">{t('path.sub')}</p>
+
+      <button
+        type="button"
+        onClick={onStickers}
+        className="brutal-btn mb-4 flex w-full items-center gap-2.5 bg-grape p-3 text-right"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[3px] border-ink bg-white text-lg">
+          🏅
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-black">ألبوم الستيكرات</span>
+          <span className="truncate text-[0.68rem] font-bold text-ink/65">
+            {`فتحت ${arabicNumber(stickerCount(progress))} من ${arabicNumber(STICKERS.length)}`}
+          </span>
+        </span>
+        <span className="mr-auto shrink-0 text-base">◀</span>
+      </button>
+
 
       <div className="flex flex-col gap-4">
         {levels.map((level, i) => {
@@ -730,7 +821,7 @@ function PathScreen({ progress, onOpen, onBack, levels = LEVELS }) {
               <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border-[3px] border-ink bg-white text-4xl">
                 {level.emoji}
                 <span className="absolute -right-2.5 -top-2.5 flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-ink bg-sun text-sm font-black">
-                  {i + 1}
+                  {arabicNumber(i + 1)}
                 </span>
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -771,11 +862,11 @@ function ProgressScreen({ progress, onBack, onOpen, levels = LEVELS }) {
       <div className="mb-5 grid grid-cols-2 gap-4">
         <div className="brutal bg-sun p-4 text-center">
           <p className="text-sm font-black text-ink/60">{t('progress.stars')}</p>
-          <p className="text-3xl font-black">⭐ {progress.stars}</p>
+          <p className="text-3xl font-black">⭐ {arabicNumber(progress.stars)}</p>
         </div>
         <div className="brutal bg-aqua p-4 text-center">
           <p className="text-sm font-black text-ink/60">{t('progress.levels')}</p>
-          <p className="text-3xl font-black">{done} من {levels.length}</p>
+          <p className="text-3xl font-black">{arabicNumber(done)} من {arabicNumber(levels.length)}</p>
         </div>
       </div>
 
@@ -923,21 +1014,16 @@ function MaddLesson({ item, color, step, total, onNext, onBack }) {
 function DoneScreen({ level, earned, nextLevel, onNext, onPath }) {
   return (
     <ScreenShell>
-      <div className="brutal bg-leaf p-6 text-center text-white">
-        <p className="text-6xl leading-none">🏆</p>
-        <p className="mt-2 text-2xl font-black">خلصت {level.title}</p>
-        <p className="mt-1 text-lg font-black text-white/90">جمعت {earned} نجوم ⭐</p>
-      </div>
-      <div className="mt-4 flex flex-col gap-2.5">
-        {nextLevel ? (
-          <button type="button" onClick={onNext} className="brutal-btn bg-sun py-3.5 text-lg font-black">
-            المستوى اللي بعده ▶
-          </button>
-        ) : null}
-        <button type="button" onClick={onPath} className="brutal-btn bg-white py-3.5 text-lg font-black">
-          رجعني لرحلتي
-        </button>
-      </div>
+      <Celebration
+        title={`خلصت ${level.title}`}
+        subtitle={`جمعت ${starsText(earned)}`}
+        emoji={level.emoji || '🏆'}
+        stars={earned}
+        nextLabel={nextLevel ? 'المستوى اللي بعده' : undefined}
+        onNext={nextLevel ? onNext : undefined}
+        backLabel="رجعني لرحلتي"
+        onBack={onPath}
+      />
     </ScreenShell>
   );
 }
@@ -945,19 +1031,16 @@ function DoneScreen({ level, earned, nextLevel, onNext, onPath }) {
 function MiniDoneScreen({ title, earned, onAgain, onBack }) {
   return (
     <ScreenShell>
-      <div className="brutal bg-sun p-6 text-center">
-        <p className="text-6xl leading-none">🌟</p>
-        <p className="mt-2 text-2xl font-black">خلصت {title}</p>
-        <p className="mt-1 text-lg font-black text-ink/70">جمعت {earned} نجوم</p>
-      </div>
-      <div className="mt-4 flex flex-col gap-2.5">
-        <button type="button" onClick={onAgain} className="brutal-btn bg-white py-3.5 text-lg font-black">
-          العب تاني 🔁
-        </button>
-        <button type="button" onClick={onBack} className="brutal-btn bg-leaf py-3.5 text-lg font-black text-white">
-          رجوع
-        </button>
-      </div>
+      <Celebration
+        title={`خلصت ${title}`}
+        subtitle={`جمعت ${starsText(earned)}`}
+        emoji="🌟"
+        stars={earned}
+        nextLabel="العب تاني"
+        onNext={onAgain}
+        backLabel="رجوع"
+        onBack={onBack}
+      />
     </ScreenShell>
   );
 }
@@ -977,9 +1060,15 @@ export default function App() {
   const [letterId, setLetterId] = useState(1);
   const [numberN, setNumberN] = useState(0);
   const [maddId, setMaddId] = useState(1);
+  const [colorIndex, setColorIndex] = useState(0);
+  const [animalIndex, setAnimalIndex] = useState(0);
   const [session, setSession] = useState(null);
   const [sessionStars, setSessionStars] = useState(0);
   const [sessionKey, setSessionKey] = useState(0);
+  const [newSticker, setNewSticker] = useState(null);
+  const [stickerQueue, setStickerQueue] = useState([]);
+  const [today, setToday] = useState(null);
+  const [stickersBack, setStickersBack] = useState('home');
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -996,6 +1085,54 @@ export default function App() {
     }
   }, [progress]);
 
+  /* كل ما تقدّم الطفل يتغيّر: نشوف لو فتح ستيكر جديد ونحتفل بيه مرة واحدة */
+  useEffect(() => {
+    if (!loaded.current) return;
+    const saved = progress.stickers || {};
+    const fresh = unlockedIds(progress).filter((id) => !saved[id]);
+    if (!fresh.length) return;
+    const stamped = { ...saved };
+    fresh.forEach((id) => {
+      stamped[id] = Date.now();
+    });
+    setProgress((p) => ({ ...p, stickers: { ...(p.stickers || {}), ...stamped } }));
+    setStickerQueue((q) => [...q, ...fresh.filter((id) => !q.includes(id))]);
+  }, [progress]);
+
+  /* شاشات آمنة: مش بنقطع لعبة شغالة باحتفال ستيكر — بنستنّى الطفل يخلص */
+  const SAFE_FOR_STICKER = [
+    'home',
+    'path',
+    'stickers',
+    'games',
+    'arabic',
+    'letters',
+    'numbers',
+    'madd',
+  ];
+
+  useEffect(() => {
+    if (newSticker || !stickerQueue.length) return;
+    if (!SAFE_FOR_STICKER.includes(screen)) return;
+    const id = stickerQueue[0];
+    setNewSticker({ sticker: STICKERS.find((item) => item.id === id), extra: stickerQueue.length - 1 });
+    setStickerQueue([]);
+  }, [stickerQueue, screen, newSticker]);
+
+  /* مهمة اليوم: بتتحسب بعد التحميل عشان التاريخ مايبقاش مختلف بين السيرفر والمتصفح */
+  useEffect(() => {
+    if (!loaded.current) return;
+    const key = dailyGame();
+    setToday({
+      key,
+      activity: key,
+      name: ACTIVITIES[key] ? ACTIVITIES[key].name : key,
+      emoji: ACTIVITIES[key] ? ACTIVITIES[key].emoji : '🎯',
+      done: isTodayDone(progress),
+      streak: streakDays(progress),
+    });
+  }, [progress]);
+
   const level = LEVELS[levelIndex];
   const items = useMemo(() => (level ? levelItems(level) : []), [level]);
   const total = items.length;
@@ -1003,14 +1140,27 @@ export default function App() {
   const addStar = useCallback(() => {
     playPraise();
     setEarned((e) => e + 1);
-    setProgress((p) => ({ ...p, stars: p.stars + 1 }));
+    setProgress((p) => ({ ...p, stars: p.stars + 1, lastAt: Date.now() }));
   }, []);
 
   const addSessionStar = useCallback(() => {
     playPraise();
     setSessionStars((s) => s + 1);
-    setProgress((p) => ({ ...p, stars: p.stars + 1 }));
+    setProgress((p) => ({ ...p, stars: p.stars + 1, lastAt: Date.now() }));
   }, []);
+
+  /* نهاية لعبة مستقلة: نسجّل إنها اتلعبت عشان تقرير الأهل يبان فيه */
+  const finishGame = useCallback(() => {
+    setScreen('miniDone');
+    setProgress((p) => {
+      const activity = session ? session.level.activity : null;
+      const plays = { ...(p.plays || {}) };
+      if (activity) plays[activity] = (Number(plays[activity]) || 0) + 1;
+      const days = { ...(p.days || {}) };
+      if (activity && activity === dailyGame()) days[dayKey()] = Date.now();
+      return { ...p, plays, days, lastAt: Date.now() };
+    });
+  }, [session]);
 
   const openLevel = useCallback(
     (index) => {
@@ -1062,7 +1212,9 @@ export default function App() {
     <LangContext.Provider value={strings}>
     <main dir={strings.dir} className="min-h-screen bg-night bg-dots px-3 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-3 md:pb-6">
       <div className="mx-auto w-full max-w-xl rounded-[26px] border-[3px] border-ink bg-cream p-3 shadow-hardlg">
-      <TopBar stars={progress.stars} />
+      <div className="no-print">
+        <TopBar stars={progress.stars} onParents={() => setScreen('parents')} />
+      </div>
       <div className="mt-3">
       {screen === 'home' && (
         <HomeScreen
@@ -1074,6 +1226,12 @@ export default function App() {
           onPath={() => setScreen('path')}
           onProgress={() => setScreen('progress')}
           onQuick={(game) => startGame(game, 0, 'home')}
+          onStickers={() => {
+            setStickersBack('home');
+            setScreen('stickers');
+          }}
+          today={today}
+          onDaily={() => startGame(today.activity, 0, 'home')}
           onArabic={() => setScreen('arabic')}
           onEnglish={() => setScreen('english')}
           levels={C.levels}
@@ -1085,11 +1243,63 @@ export default function App() {
           letters={C.letters}
           numbers={C.numbers}
           madd={C.madd}
+          colors={C.colors}
+          animals={C.animals}
           onLetters={() => setScreen('letters')}
           onNumbers={() => setScreen('numbers')}
           onMadd={() => setScreen('madd')}
+          onColors={() => setScreen('colors')}
+          onAnimals={() => setScreen('animals')}
           onPath={() => setScreen('path')}
           onBack={() => setScreen('home')}
+        />
+      )}
+
+      {screen === 'colors' && (
+        <ColorsScreen
+          colors={C.colors}
+          onPick={(color) => {
+            const found = C.colors.findIndex((c) => c.key === color.key);
+            setColorIndex(found < 0 ? 0 : found);
+            setScreen('color');
+          }}
+          onColoring={() => setScreen('coloring')}
+          onBack={() => setScreen('arabic')}
+        />
+      )}
+
+      {screen === 'color' && (
+        <ColorCardScreen
+          colors={C.colors}
+          index={colorIndex}
+          onStep={setColorIndex}
+          onPlay={(game) => startGame(game, 0, 'color')}
+          onColoring={() => setScreen('coloring')}
+          onBack={() => setScreen('colors')}
+        />
+      )}
+
+      {screen === 'coloring' && <ColoringScreen onBack={() => setScreen('colors')} />}
+
+      {screen === 'animals' && (
+        <AnimalsScreen
+          animals={C.animals}
+          onPick={(animal) => {
+            const found = C.animals.findIndex((a) => a.slug === animal.slug);
+            setAnimalIndex(found < 0 ? 0 : found);
+            setScreen('animal');
+          }}
+          onBack={() => setScreen('arabic')}
+        />
+      )}
+
+      {screen === 'animal' && (
+        <AnimalCardScreen
+          animals={C.animals}
+          index={animalIndex}
+          onStep={setAnimalIndex}
+          onPlay={(game) => startGame(game, 0, 'animal')}
+          onBack={() => setScreen('animals')}
         />
       )}
 
@@ -1163,7 +1373,7 @@ export default function App() {
           key={`${session.level.id}-${sessionKey}`}
           level={session.level}
           onStar={addSessionStar}
-          onComplete={() => setScreen('miniDone')}
+          onComplete={finishGame}
           onBack={() => setScreen(session.back)}
         />
       )}
@@ -1177,8 +1387,40 @@ export default function App() {
         />
       )}
 
+      {screen === 'stickers' && (
+        <StickerAlbum progress={progress} onBack={() => setScreen(stickersBack)} />
+      )}
+
+      {screen === 'parents' && (
+        <ParentsScreen
+          progress={progress}
+          levels={LEVELS}
+          onBack={() => setScreen('home')}
+          onReset={() => setProgress(emptyProgress())}
+          onCertificate={() => setScreen('certificate')}
+        />
+      )}
+
+      {screen === 'certificate' && (
+        <CertificateScreen
+          progress={progress}
+          levels={C.levels}
+          onBack={() => setScreen('parents')}
+          onName={(name) => setProgress((p) => ({ ...p, name }))}
+        />
+      )}
+
       {screen === 'path' && (
-        <PathScreen progress={progress} levels={C.levels} onOpen={openLevel} onBack={() => setScreen('home')} />
+        <PathScreen
+          progress={progress}
+          levels={C.levels}
+          onOpen={openLevel}
+          onStickers={() => {
+            setStickersBack('path');
+            setScreen('stickers');
+          }}
+          onBack={() => setScreen('home')}
+        />
       )}
 
       {screen === 'progress' && (
@@ -1244,7 +1486,14 @@ export default function App() {
       )}
       </div>
       </div>
-      {showNav ? <BottomNav screen={screen} onGo={setScreen} /> : null}
+      <div className="no-print">{showNav ? <BottomNav screen={screen} onGo={setScreen} /> : null}</div>
+      {newSticker && newSticker.sticker ? (
+        <StickerPopup
+          sticker={newSticker.sticker}
+          extra={newSticker.extra}
+          onClose={() => setNewSticker(null)}
+        />
+      ) : null}
     </main>
     </LangContext.Provider>
   );

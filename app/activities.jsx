@@ -896,7 +896,7 @@ export function TapCountActivity({ level, onStar, onComplete, onBack }) {
 
       <div className="brutal mb-4 flex items-center justify-between bg-white p-4">
         <span className="text-lg font-black">عدّيت</span>
-        <span className="text-4xl font-black">{tapped.length}</span>
+        <span className="text-4xl font-black">{arabicNumber(tapped.length)}</span>
       </div>
 
       <div className="brutal flex flex-wrap items-center justify-center gap-3 bg-cream p-4">
@@ -917,7 +917,7 @@ export function TapCountActivity({ level, onStar, onComplete, onBack }) {
         })}
       </div>
 
-      <Toast kind={flash ? 'good' : null} text={`${total} — برافو! ⭐`} />
+      <Toast kind={flash ? 'good' : null} text={`${arabicNumber(total)} — برافو! ⭐`} />
     </ActivityShell>
   );
 }
@@ -983,7 +983,7 @@ export function DotsActivity({ level, onStar, onComplete, onBack }) {
       onBack={onBack}
     >
       <p className="mb-3 text-lg font-black text-ink/70">
-        دوس على النقط بالترتيب من {numbers[0]} لـ {numbers[numbers.length - 1]} 👇
+        دوس على النقط بالترتيب من {arabicNumber(numbers[0])} لـ {arabicNumber(numbers[numbers.length - 1])} 👇
       </p>
 
       <div className="brutal relative mx-auto aspect-square w-full max-w-[360px] bg-white">
@@ -1011,7 +1011,7 @@ export function DotsActivity({ level, onStar, onComplete, onBack }) {
                   fill="#000"
                   style={{ pointerEvents: 'none' }}
                 >
-                  {numbers[i]}
+                  {arabicNumber(numbers[i])}
                 </text>
               </g>
             );
@@ -1098,7 +1098,7 @@ export function OrderActivity({ level, onStar, onComplete, onBack }) {
       emoji="🪜"
       step={round + 1}
       total={rounds.length}
-      progressLabel={`جولة ${round + 1} من ${rounds.length}`}
+      progressLabel={`جولة ${arabicNumber(round + 1)} من ${arabicNumber(rounds.length)}`}
       onBack={onBack}
     >
       <p className="mb-1 text-xl font-black">دوس عليهم بالترتيب الصح</p>
@@ -1191,7 +1191,7 @@ export function FindActivity({ level, onStar, onComplete, onBack }) {
           لاقي {roundData.target.l} أربع مرات
           <br />
           <span className="text-base font-bold text-ink/60">
-            لقيت {found.length} من 4
+            لقيت {arabicNumber(found.length)} من ٤
           </span>
         </span>
       </div>
@@ -1323,9 +1323,9 @@ export function CountMatchActivity({ level, onStar, onComplete, onBack }) {
   return (
     <ActivityShell title="وصّل الرقم بالمجموعة" emoji="🧮" step={round + 1} total={TOTAL} onBack={onBack}>
       <div className="brutal mb-4 flex items-center justify-center gap-4 bg-aqua p-4">
-        <span className="text-6xl font-black leading-none">{q.target.n}</span>
+        <span className="text-6xl font-black leading-none">{arabicNumber(q.target.n)}</span>
         <span className="text-lg font-black">
-          دوس على المجموعة اللي فيها {q.target.n}
+          دوس على المجموعة اللي فيها {arabicNumber(q.target.n)}
         </span>
       </div>
 

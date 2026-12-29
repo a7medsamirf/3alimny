@@ -1,7 +1,7 @@
 /* موديل المحتوى: كل منهج معلّق على لغة.
-   العربي جاهز. الانجليزي متحجوز بنفس الشكل — بيتضاف من غير ما نلمس الشاشات. */
+   العربي جاهز. الإنجليزي محجوز بنفس الشكل — بيتضاف من غير ما نلمس الشاشات. */
 
-import { ACTIVITIES, LETTERS, LEVELS, MADD, NUMBERS, arabicNumber } from './data';
+import { ACTIVITIES, ANIMALS, BABY_PAIRS, COLORS, LETTERS, LEVELS, MADD, NUMBERS, arabicNumber } from './data';
 import { DEFAULT_LANG, LANGS } from './i18n';
 
 export const CURRICULUM = {
@@ -12,6 +12,9 @@ export const CURRICULUM = {
     letters: LETTERS,
     numbers: NUMBERS,
     madd: MADD,
+    colors: COLORS,
+    animals: ANIMALS,
+    babyPairs: BABY_PAIRS,
     levels: LEVELS,
     activities: ACTIVITIES,
     digits: arabicNumber,
@@ -23,6 +26,9 @@ export const CURRICULUM = {
     letters: [],
     numbers: [],
     madd: [],
+    colors: [],
+    animals: [],
+    babyPairs: [],
     levels: [],
     activities: ACTIVITIES,
     digits: (n) => String(n),

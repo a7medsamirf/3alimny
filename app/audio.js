@@ -77,6 +77,16 @@ export function playPraise() {
   return lastPraise;
 }
 
+/* احتفال نهاية المستوى: ملفين بالتبادل */
+const CELEBRATE = ['celebrate/celebrate-01', 'celebrate/celebrate-02'];
+let celebrateCount = 0;
+
+export function playCelebrate() {
+  const name = CELEBRATE[celebrateCount % CELEBRATE.length];
+  celebrateCount += 1;
+  playFile(clipUrl(name));
+}
+
 export function playWrong() {
   lastWrong = pickDifferent(WRONG, lastWrong);
   playFile(`${FEEDBACK_DIR}/${lastWrong}.${AUDIO.ext}`);

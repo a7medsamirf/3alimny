@@ -1,36 +1,38 @@
-/* منهج رياض الأطفال المصري — ترتيب الحروف الرسمي (طبعة 2026/2027 + فصل ثاني 2022/2023) */
+/* ترتيب الحروف: الترتيب الأبجدي القياسي (أ ب ت ث ج ح خ ... ي) — مش ترتيب تدريس المنهج.
+   أسماء ملفات الصوت مربوطة بالحرف نفسه (letter-alif، letter-sin ...) مش برقم مكانه في القائمة،
+   فأي إعادة ترتيب للقائمة مش بتبدّل الصوت اللي الطفل بيسمعه. */
 
 export const AUDIO = { ext: 'mp3', dir: '/audio' };
 
 export const LETTERS = [
-  { id: 1, l: 'أ', name: 'أَلِف', sound: 'أَ', word: 'أَسَد', emoji: '🦁', audio: 'letter-01', wordAudio: 'word-01' },
-  { id: 2, l: 'ب', name: 'بَاء', sound: 'بَ', word: 'بَطَّة', emoji: '🦆', audio: 'letter-02', wordAudio: 'word-02' },
-  { id: 3, l: 'م', name: 'مِيم', sound: 'مَ', word: 'مَوْز', emoji: '🍌', audio: 'letter-03', wordAudio: 'word-03' },
-  { id: 4, l: 'ح', name: 'حَاء', sound: 'حَ', word: 'حُصَان', emoji: '🐴', audio: 'letter-04', wordAudio: 'word-04' },
-  { id: 5, l: 'ج', name: 'جِيم', sound: 'جَ', word: 'جَمَل', emoji: '🐪', audio: 'letter-05', wordAudio: 'word-05' },
-  { id: 6, l: 'د', name: 'دَال', sound: 'دَ', word: 'دَجَاجَة', emoji: '🐔', audio: 'letter-06', wordAudio: 'word-06' },
-  { id: 7, l: 'خ', name: 'خَاء', sound: 'خَ', word: 'خَرُوف', emoji: '🐑', audio: 'letter-07', wordAudio: 'word-07' },
-  { id: 8, l: 'ت', name: 'تَاء', sound: 'تَ', word: 'تُفَّاحَة', emoji: '🍎', audio: 'letter-08', wordAudio: 'word-08' },
-  { id: 9, l: 'ل', name: 'لَام', sound: 'لَ', word: 'لَيْمُون', emoji: '🍋', audio: 'letter-09', wordAudio: 'word-09' },
-  { id: 10, l: 'س', name: 'سِين', sound: 'سَ', word: 'سَمَكَة', emoji: '🐟', audio: 'letter-10', wordAudio: 'word-10' },
-  { id: 11, l: 'ن', name: 'نُون', sound: 'نَ', word: 'نَحْلَة', emoji: '🐝', audio: 'letter-11', wordAudio: 'word-11' },
-  { id: 12, l: 'ز', name: 'زَاي', sound: 'زَ', word: 'زَرَافَة', emoji: '🦒', audio: 'letter-12', wordAudio: 'word-12' },
-  { id: 13, l: 'ق', name: 'قَاف', sound: 'قَ', word: 'قَمَر', emoji: '🌙', audio: 'letter-13', wordAudio: 'word-13' },
-  { id: 14, l: 'ط', name: 'طَاء', sound: 'طَ', word: 'طَيَّارَة', emoji: '✈️', audio: 'letter-14', wordAudio: 'word-14' },
-  { id: 15, l: 'ش', name: 'شِين', sound: 'شَ', word: 'شَمْس', emoji: '☀️', audio: 'letter-15', wordAudio: 'word-15' },
-  { id: 16, l: 'ذ', name: 'ذَال', sound: 'ذَ', word: 'ذُرَة', emoji: '🌽', audio: 'letter-16', wordAudio: 'word-16' },
-  { id: 17, l: 'ع', name: 'عَيْن', sound: 'عَ', word: 'عِنَب', emoji: '🍇', audio: 'letter-17', wordAudio: 'word-17' },
-  { id: 18, l: 'و', name: 'وَاو', sound: 'وَ', word: 'وَرْدَة', emoji: '🌹', audio: 'letter-18', wordAudio: 'word-18' },
-  { id: 19, l: 'ث', name: 'ثَاء', sound: 'ثَ', word: 'ثَعْلَب', emoji: '🦊', audio: 'letter-19', wordAudio: 'word-19' },
-  { id: 20, l: 'ص', name: 'صَاد', sound: 'صَ', word: 'صَقْر', emoji: '🦅', audio: 'letter-20', wordAudio: 'word-20' },
-  { id: 21, l: 'ض', name: 'ضَاد', sound: 'ضَ', word: 'ضِفْدَع', emoji: '🐸', audio: 'letter-21', wordAudio: 'word-21' },
-  { id: 22, l: 'ك', name: 'كَاف', sound: 'كَ', word: 'كِتَاب', emoji: '📖', audio: 'letter-22', wordAudio: 'word-22' },
-  { id: 23, l: 'ي', name: 'يَاء', sound: 'يَ', word: 'يَد', emoji: '✋', audio: 'letter-23', wordAudio: 'word-23' },
-  { id: 24, l: 'ه', name: 'هَاء', sound: 'هَ', word: 'هُدْهُد', emoji: '🐦', audio: 'letter-24', wordAudio: 'word-24' },
-  { id: 25, l: 'غ', name: 'غَيْن', sound: 'غَ', word: 'غَزَالَة', emoji: '🦌', audio: 'letter-25', wordAudio: 'word-25' },
-  { id: 26, l: 'ظ', name: 'ظَاء', sound: 'ظَ', word: 'ظَرْف', emoji: '✉️', audio: 'letter-26', wordAudio: 'word-26' },
-  { id: 27, l: 'ف', name: 'فَاء', sound: 'فَ', word: 'فِيل', emoji: '🐘', audio: 'letter-27', wordAudio: 'word-27' },
-  { id: 28, l: 'ر', name: 'رَاء', sound: 'رَ', word: 'رِيشَة', emoji: '🪶', audio: 'letter-28', wordAudio: 'word-28' },
+  { id: 1, l: 'أ', name: 'أَلِف', sound: 'أَ', word: 'أَسَد', emoji: '🦁', audio: 'letter-alif', wordAudio: 'word-alif' },
+  { id: 2, l: 'ب', name: 'بَاء', sound: 'بَ', word: 'بَطَّة', emoji: '🦆', audio: 'letter-ba', wordAudio: 'word-ba' },
+  { id: 3, l: 'ت', name: 'تَاء', sound: 'تَ', word: 'تُفَّاحَة', emoji: '🍎', audio: 'letter-ta', wordAudio: 'word-ta' },
+  { id: 4, l: 'ث', name: 'ثَاء', sound: 'ثَ', word: 'ثَعْلَب', emoji: '🦊', audio: 'letter-tha', wordAudio: 'word-tha' },
+  { id: 5, l: 'ج', name: 'جِيم', sound: 'جَ', word: 'جَمَل', emoji: '🐪', audio: 'letter-jim', wordAudio: 'word-jim' },
+  { id: 6, l: 'ح', name: 'حَاء', sound: 'حَ', word: 'حُصَان', emoji: '🐴', audio: 'letter-ha', wordAudio: 'word-ha' },
+  { id: 7, l: 'خ', name: 'خَاء', sound: 'خَ', word: 'خَرُوف', emoji: '🐑', audio: 'letter-kha', wordAudio: 'word-kha' },
+  { id: 8, l: 'د', name: 'دَال', sound: 'دَ', word: 'دَجَاجَة', emoji: '🐔', audio: 'letter-dal', wordAudio: 'word-dal' },
+  { id: 9, l: 'ذ', name: 'ذَال', sound: 'ذَ', word: 'ذُرَة', emoji: '🌽', audio: 'letter-dhal', wordAudio: 'word-dhal' },
+  { id: 10, l: 'ر', name: 'رَاء', sound: 'رَ', word: 'رِيشَة', emoji: '🪶', audio: 'letter-ra', wordAudio: 'word-ra' },
+  { id: 11, l: 'ز', name: 'زَاي', sound: 'زَ', word: 'زَرَافَة', emoji: '🦒', audio: 'letter-zay', wordAudio: 'word-zay' },
+  { id: 12, l: 'س', name: 'سِين', sound: 'سَ', word: 'سَمَكَة', emoji: '🐟', audio: 'letter-sin', wordAudio: 'word-sin' },
+  { id: 13, l: 'ش', name: 'شِين', sound: 'شَ', word: 'شَمْس', emoji: '☀️', audio: 'letter-shin', wordAudio: 'word-shin' },
+  { id: 14, l: 'ص', name: 'صَاد', sound: 'صَ', word: 'صَقْر', emoji: '🦅', audio: 'letter-sad', wordAudio: 'word-sad' },
+  { id: 15, l: 'ض', name: 'ضَاد', sound: 'ضَ', word: 'ضِفْدَع', emoji: '🐸', audio: 'letter-dad', wordAudio: 'word-dad' },
+  { id: 16, l: 'ط', name: 'طَاء', sound: 'طَ', word: 'طَيَّارَة', emoji: '✈️', audio: 'letter-tah', wordAudio: 'word-tah' },
+  { id: 17, l: 'ظ', name: 'ظَاء', sound: 'ظَ', word: 'ظَرْف', emoji: '✉️', audio: 'letter-zah', wordAudio: 'word-zah' },
+  { id: 18, l: 'ع', name: 'عَيْن', sound: 'عَ', word: 'عِنَب', emoji: '🍇', audio: 'letter-ayn', wordAudio: 'word-ayn' },
+  { id: 19, l: 'غ', name: 'غَيْن', sound: 'غَ', word: 'غَزَالَة', emoji: '🦌', audio: 'letter-ghayn', wordAudio: 'word-ghayn' },
+  { id: 20, l: 'ف', name: 'فَاء', sound: 'فَ', word: 'فِيل', emoji: '🐘', audio: 'letter-fa', wordAudio: 'word-fa' },
+  { id: 21, l: 'ق', name: 'قَاف', sound: 'قَ', word: 'قَمَر', emoji: '🌙', audio: 'letter-qaf', wordAudio: 'word-qaf' },
+  { id: 22, l: 'ك', name: 'كَاف', sound: 'كَ', word: 'كِتَاب', emoji: '📖', audio: 'letter-kaf', wordAudio: 'word-kaf' },
+  { id: 23, l: 'ل', name: 'لَام', sound: 'لَ', word: 'لَيْمُون', emoji: '🍋', audio: 'letter-lam', wordAudio: 'word-lam' },
+  { id: 24, l: 'م', name: 'مِيم', sound: 'مَ', word: 'مَوْز', emoji: '🍌', audio: 'letter-mim', wordAudio: 'word-mim' },
+  { id: 25, l: 'ن', name: 'نُون', sound: 'نَ', word: 'نَحْلَة', emoji: '🐝', audio: 'letter-nun', wordAudio: 'word-nun' },
+  { id: 26, l: 'ه', name: 'هَاء', sound: 'هَ', word: 'هُدْهُد', emoji: '🐦', audio: 'letter-haa', wordAudio: 'word-haa' },
+  { id: 27, l: 'و', name: 'وَاو', sound: 'وَ', word: 'وَرْدَة', emoji: '🌹', audio: 'letter-waw', wordAudio: 'word-waw' },
+  { id: 28, l: 'ي', name: 'يَاء', sound: 'يَ', word: 'يَد', emoji: '✋', audio: 'letter-ya', wordAudio: 'word-ya' },
 ];
 
 export const NUMBERS = [
@@ -57,7 +59,68 @@ export const NUMBERS = [
   { n: 20, word: 'عشرين', audio: 'num-20' },
 ];
 
+export const COLORS = [
+  { key: 'ahmar', name: 'أحمر', hex: '#E23B3B', text: '#FFFFFF', audio: 'colors/color-ahmar' },
+  { key: 'azraq', name: 'أزرق', hex: '#2F6FE0', text: '#FFFFFF', audio: 'colors/color-azraq' },
+  { key: 'asfar', name: 'أصفر', hex: '#F5C518', text: '#14224A', audio: 'colors/color-asfar' },
+  { key: 'akhdar', name: 'أخضر', hex: '#21A55B', text: '#FFFFFF', audio: 'colors/color-akhdar' },
+  { key: 'burtuqali', name: 'برتقالي', hex: '#F08A24', text: '#14224A', audio: 'colors/color-burtuqali' },
+  { key: 'banafsagi', name: 'بنفسجي', hex: '#8B5CF6', text: '#FFFFFF', audio: 'colors/color-banafsagi' },
+  { key: 'wardi', name: 'وردي', hex: '#F06BA8', text: '#14224A', audio: 'colors/color-wardi' },
+  { key: 'bunni', name: 'بني', hex: '#8B5A2B', text: '#FFFFFF', audio: 'colors/color-bunni' },
+  { key: 'aswad', name: 'أسود', hex: '#14224A', text: '#FFFFFF', audio: 'colors/color-aswad' },
+  { key: 'abyad', name: 'أبيض', hex: '#FFFFFF', text: '#14224A', audio: 'colors/color-abyad' },
+  { key: 'rumadi', name: 'رمادي', hex: '#9AA3AE', text: '#14224A', audio: 'colors/color-rumadi' },
+  { key: 'samawi', name: 'سماوي', hex: '#7FD3F7', text: '#14224A', audio: 'colors/color-samawi' },
+];
+
+/* الحيوانات: صوت الاسم من animals/animal-XX، وصوت الحيوان نفسه من animals/sounds/sound-<slug>
+   لو موجود. اللي ملهوش ملف مسجّل مش بيظهر له زرار صوت. */
+export const ANIMALS = [
+  { n: 1, slug: 'cow', name: 'بقرة', emoji: '🐄', home: 'farm', audio: 'animals/animal-01', sound: 'animals/sounds/sound-cow' },
+  { n: 2, slug: 'horse', name: 'حصان', emoji: '🐴', home: 'farm', audio: 'animals/animal-02', sound: 'animals/sounds/sound-horse' },
+  { n: 3, slug: 'sheep', name: 'خروف', emoji: '🐑', home: 'farm', audio: 'animals/animal-03', sound: 'animals/sounds/sound-sheep' },
+  { n: 4, slug: 'goat', name: 'ماعز', emoji: '🐐', home: 'farm', audio: 'animals/animal-04', sound: 'animals/sounds/sound-goat' },
+  { n: 5, slug: 'chicken', name: 'دجاجة', emoji: '🐔', home: 'farm', audio: 'animals/animal-05', sound: 'animals/sounds/sound-chicken' },
+  { n: 6, slug: 'rooster', name: 'ديك', emoji: '🐓', home: 'farm', audio: 'animals/animal-06', sound: 'animals/sounds/sound-rooster' },
+  { n: 7, slug: 'duck', name: 'بطة', emoji: '🦆', home: 'farm', audio: 'animals/animal-07', sound: 'animals/sounds/sound-duck' },
+  { n: 8, slug: 'dog', name: 'كلب', emoji: '🐕', home: 'farm', audio: 'animals/animal-08', sound: 'animals/sounds/sound-dog' },
+  { n: 9, slug: 'cat', name: 'قطة', emoji: '🐈', home: 'farm', audio: 'animals/animal-09', sound: 'animals/sounds/sound-cat' },
+  { n: 10, slug: 'rabbit', name: 'أرنب', emoji: '🐇', home: 'farm', audio: 'animals/animal-10', sound: 'animals/sounds/sound-rabbit' },
+  { n: 11, slug: 'donkey', name: 'حمار', emoji: '🐎', home: 'farm', audio: 'animals/animal-11', sound: 'animals/sounds/sound-donkey' },
+  { n: 12, slug: 'lion', name: 'أسد', emoji: '🦁', home: 'wild', audio: 'animals/animal-12' },
+  { n: 13, slug: 'elephant', name: 'فيل', emoji: '🐘', home: 'wild', audio: 'animals/animal-13', sound: 'animals/sounds/sound-elephant' },
+  { n: 14, slug: 'giraffe', name: 'زرافة', emoji: '🦒', home: 'wild', audio: 'animals/animal-14' },
+  { n: 15, slug: 'monkey', name: 'قرد', emoji: '🐒', home: 'wild', audio: 'animals/animal-15' },
+  { n: 16, slug: 'bear', name: 'دب', emoji: '🐻', home: 'wild', audio: 'animals/animal-16', sound: 'animals/sounds/sound-bear' },
+  { n: 17, slug: 'crocodile', name: 'تمساح', emoji: '🐊', home: 'wild', audio: 'animals/animal-17', sound: 'animals/sounds/sound-crocodile' },
+  { n: 18, slug: 'snake', name: 'ثعبان', emoji: '🐍', home: 'wild', audio: 'animals/animal-18', sound: 'animals/sounds/sound-snake' },
+  { n: 19, slug: 'turtle', name: 'سلحفاة', emoji: '🐢', home: 'wild', audio: 'animals/animal-19' },
+  { n: 20, slug: 'frog', name: 'ضفدع', emoji: '🐸', home: 'wild', audio: 'animals/animal-20', sound: 'animals/sounds/sound-frog' },
+  { n: 21, slug: 'owl', name: 'بومة', emoji: '🦉', home: 'wild', audio: 'animals/animal-21', sound: 'animals/sounds/sound-owl' },
+  { n: 22, slug: 'fox', name: 'ثعلب', emoji: '🦊', home: 'wild', audio: 'animals/animal-22', sound: 'animals/sounds/sound-fox' },
+];
+
+export const BABY_PAIRS = [
+  { mother: 'بقرة', baby: 'عجل', emoji: '🐄', babyEmoji: '🐄' },
+  { mother: 'دجاجة', baby: 'كتكوت', emoji: '🐔', babyEmoji: '🐥' },
+  { mother: 'قطة', baby: 'قطة صغيرة', emoji: '🐈', babyEmoji: '🐱' },
+  { mother: 'كلب', baby: 'جرو', emoji: '🐕', babyEmoji: '🐶' },
+  { mother: 'خروف', baby: 'حمل', emoji: '🐑', babyEmoji: '🐑' },
+  { mother: 'حصان', baby: 'مهر', emoji: '🐴', babyEmoji: '🐴' },
+  { mother: 'بطة', baby: 'بطة صغيرة', emoji: '🦆', babyEmoji: '🦆' },
+  { mother: 'ماعز', baby: 'جدي', emoji: '🐐', babyEmoji: '🐐' },
+];
+
 export const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+/* عدد النجوم بالكلام: ١ نجمة واحدة، ٢ نجمتين، ٣-١٠ نجوم، وأكتر من كده نجمة */
+export function starsText(n) {
+  if (n === 1) return 'نجمة واحدة';
+  if (n === 2) return 'نجمتين';
+  const word = n >= 3 && n <= 10 ? 'نجوم' : 'نجمة';
+  return `${arabicNumber(n)} ${word}`;
+}
+
 export function arabicNumber(n) {
   return String(n).split('').map((d) => ARABIC_DIGITS[Number(d)] ?? d).join('');
 }
@@ -74,23 +137,23 @@ export const MADD = [
 export const LEVELS = [
   {
     id: 'letters-1', kind: 'letters', activity: 'trace', title: 'المستوى الأول',
-    sub: 'أ · ب · م · ح · ج · د', color: 'bg-sun', emoji: '✍️', letters: [1, 2, 3, 4, 5, 6],
+    sub: 'أ · ب · ت · ث · ج · ح', color: 'bg-sun', emoji: '✍️', letters: [1, 2, 3, 4, 5, 6],
   },
   {
     id: 'letters-2', kind: 'letters', activity: 'match', title: 'المستوى الثاني',
-    sub: 'خ · ت · ل · س · ن · ز', color: 'bg-aqua', emoji: '🧩', letters: [7, 8, 9, 10, 11, 12],
+    sub: 'خ · د · ذ · ر · ز · س', color: 'bg-aqua', emoji: '🧩', letters: [7, 8, 9, 10, 11, 12],
   },
   {
     id: 'letters-3', kind: 'letters', activity: 'memory', title: 'المستوى الثالث',
-    sub: 'ق · ط · ش · ذ · ع · و', color: 'bg-leaf', emoji: '🃏', letters: [13, 14, 15, 16, 17, 18],
+    sub: 'ش · ص · ض · ط · ظ · ع', color: 'bg-leaf', emoji: '🃏', letters: [13, 14, 15, 16, 17, 18],
   },
   {
     id: 'letters-4', kind: 'letters', activity: 'odd', title: 'المستوى الرابع',
-    sub: 'ث · ص · ض · ك · ي · ه', color: 'bg-bubble', emoji: '🔍', letters: [19, 20, 21, 22, 23, 24],
+    sub: 'غ · ف · ق · ك · ل · م', color: 'bg-bubble', emoji: '🔍', letters: [19, 20, 21, 22, 23, 24],
   },
   {
     id: 'letters-5', kind: 'letters', activity: 'word', title: 'المستوى الخامس',
-    sub: 'غ · ظ · ف · ر', color: 'bg-tangerine', emoji: '🔤', letters: [25, 26, 27, 28],
+    sub: 'ن · ه · و · ي', color: 'bg-tangerine', emoji: '🔤', letters: [25, 26, 27, 28],
   },
   {
     id: 'madd-1', kind: 'madd', activity: 'listen', title: 'المد الأول',
@@ -137,7 +200,24 @@ export const ACTIVITIES = {
   sizecmp: { name: 'الكبير والصغير', emoji: '📏' },
   missing: { name: 'إيه الناقص؟', emoji: '❓' },
   ntrace: { name: 'اكتب الرقم', emoji: '✏️' },
+  colortrain: { name: 'قطار الألوان', emoji: '🚂' },
+  colorcards: { name: 'بطاقات الألوان', emoji: '🃏' },
+  wildfarm: { name: 'البرية والمزرعة', emoji: '🌍' },
+  babymatch: { name: 'الأم وصغيرها', emoji: '🐣' },
+  animalsound: { name: 'اسمع الصوت واختار', emoji: '👂' },
+  puzzle: { name: 'البازل', emoji: '🧩' },
+  music: { name: 'الآلة الموسيقية', emoji: '🎹' },
+  quiz: { name: 'امتحان صغير', emoji: '🎯' },
+  firstsound: { name: 'أول صوت', emoji: '🗣️' },
+  soundhunt: { name: 'صوت الحرف', emoji: '👂' },
 };
+
+/* عدد الألعاب في التطبيق كله: كل نوع نشاط مرة واحدة */
+export const GAMES_TOTAL = Object.keys(ACTIVITIES).length;
+
+/* الألعاب المعروضة في قسم الألعاب */
+export const SKILL_GAMES = ['quiz', 'puzzle', 'music', 'patterns', 'shapes', 'findcolor', 'colortrain', 'colorcards', 'sizecmp', 'missing', 'memory', 'odd', 'order', 'countmatch', 'balloons', 'moreless', 'add', 'seq', 'firstsound', 'soundhunt'];
+
 
 export const COUNT_EMOJIS = ['🍎', '⭐', '🐟', '🌹', '🍌', '🚗', '🐝', '🎈'];
 
@@ -146,7 +226,7 @@ export const ODD_SETS = [
   ['🍎', '🍌', '🍇', '🍋', '🍉', '🍓'],
   ['🚗', '✈️', '🚕', '🚌', '🚲', '🚂'],
   ['🎈', '🧸', '🪀', '⚽', '🎮', '🪁'],
-  ['🌹', '🌻', '🌷', '🌼', '🌵', '🌳'],
+  ['🌹', '🌻', '🌷', '🌼', '🌺', '🌸'],
 ];
 
 export const PALETTE = ['#FF3B30', '#FFD93D', '#5BD3F5', '#22C55E', '#FF6BC1', '#B692F7', '#FF9A3D', '#8B5A2B'];

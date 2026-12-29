@@ -1,4 +1,5 @@
 import { BRAND } from '../brand';
+import { COLORS, GAMES_TOTAL, LETTERS, MADD, NUMBERS, arabicNumber } from '../data';
 
 export const metadata = {
   title: `${BRAND.ar} — ${BRAND.tagline}`,
@@ -7,22 +8,24 @@ export const metadata = {
 
 const FEATURES = [
   { emoji: '🗣️', color: 'bg-sun', title: 'صوت مصري حقيقي', text: 'كل حرف وكل رقم مسجّل بصوت عربي مصري واضح وبطيء — مش صوت روبوت.' },
-  { emoji: '📚', color: 'bg-bubble', title: 'منهج الوزارة', text: 'ترتيب الحروف زي منهج رياض الأطفال المصري، من أ لحد ر، بالمد والأرقام.' },
-  { emoji: '👆', color: 'bg-leaf', title: 'أنشطة باللمس', text: 'تتبع الحرف، توصيل، ذاكرة، تلوين، عدّ، ترتيب، وغيرهم — 13 نشاط مختلف.' },
-  { emoji: '📴', color: 'bg-grape', title: 'من غير نت', text: 'كل حاجة جوّه التطبيق. يشتغل في أي مكان، ومن غير إعلانات.' },
+  { emoji: '📚', color: 'bg-bubble', title: 'الترتيب الأبجدي', text: 'الحروف بالترتيب الأبجدي من أ لحد ي، بالمد والأرقام والألوان.' },
+  { emoji: '👆', color: 'bg-leaf', title: 'ألعاب باللمس', text: `تتبّع الحرف، توصيل، ذاكرة، تلوين، عدّ، بازل، امتحان — ${arabicNumber(GAMES_TOTAL)} لعبة مختلفة.` },
+  { emoji: '🏅', color: 'bg-grape', title: 'مكافآت وتقدّم', text: 'نجوم وألبوم ستيكرات بيتحفظوا على الجهاز، وشاشة للأهل بتوريهم الطفل وصل لفين.' },
+  { emoji: '📴', color: 'bg-white', title: 'من غير نت', text: 'بعد أول زيارة التطبيق بيفتح ويشتغل والأصوات شغالة حتى لو النت قطع.' },
 ];
 
 const INSIDE = [
-  { big: '28', label: 'حرف بالتشكيل', color: 'bg-bubble' },
-  { big: '21', label: 'رقم من 0 لـ 20', color: 'bg-aqua' },
-  { big: '6', label: 'حروف مد', color: 'bg-grape' },
-  { big: '13', label: 'نشاط للمس', color: 'bg-leaf' },
+  { big: arabicNumber(LETTERS.length), label: 'حرف بالتشكيل', color: 'bg-bubble' },
+  { big: arabicNumber(NUMBERS.length), label: 'رقم من ٠ لـ ٢٠', color: 'bg-aqua' },
+  { big: arabicNumber(MADD.length), label: 'حروف مد', color: 'bg-grape' },
+  { big: arabicNumber(COLORS.length), label: 'لون بالاسم والصوت', color: 'bg-leaf' },
 ];
 
 const SHOTS = [
   { src: '/shots/home.png', alt: 'الشاشة الرئيسية' },
   { src: '/shots/letter.png', alt: 'شاشة الحرف' },
   { src: '/shots/path.png', alt: 'شاشة المستويات' },
+  { src: '/shots/album.png', alt: 'ألبوم الستيكرات' },
 ];
 
 export default function Landing() {
@@ -47,7 +50,7 @@ export default function Landing() {
         <section className="mb-10">
           <div className="grid items-center gap-8 md:grid-cols-2">
             <div>
-              <span className="pill pill-lg mb-4 inline-block bg-bubble text-white">لسن 4 لـ 6 سنين</span>
+              <span className="pill pill-lg mb-4 inline-block bg-bubble text-white">لسن ٤ لـ ٦ سنين</span>
               <h1 className="mb-4 text-[2rem] font-black leading-[1.3] sm:text-5xl">{BRAND.tagline}</h1>
               <p className="mb-6 text-lg font-bold text-ink/70">{BRAND.sub}</p>
               <div className="flex flex-wrap gap-3">
@@ -58,7 +61,11 @@ export default function Landing() {
               </div>
             </div>
             <div className="brutal rounded-2xl bg-white p-3">
-              <img src="/shots/home.png" alt="الشاشة الرئيسية" className="w-full rounded-xl border-[3px] border-ink" />
+              <img
+                src="/shots/home.png"
+                alt="الشاشة الرئيسية"
+                className="h-[420px] w-full rounded-xl border-[3px] border-ink object-cover object-top sm:h-[520px]"
+              />
             </div>
           </div>
         </section>
@@ -66,7 +73,7 @@ export default function Landing() {
         <section className="mb-10">
           <div className="mb-5 flex items-end justify-between">
             <h2 className="section-title">ليه {BRAND.ar}؟</h2>
-            <span className="section-sub">4 أسباب</span>
+            <span className="section-sub">٤ أسباب</span>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {FEATURES.map((f) => (
@@ -95,10 +102,14 @@ export default function Landing() {
             <h2 className="section-title">من جوّه التطبيق</h2>
             <span className="section-sub">شوية لقطات</span>
           </div>
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
             {SHOTS.map((shot) => (
               <div key={shot.src} className="brutal rounded-2xl bg-white p-2">
-                <img src={shot.src} alt={shot.alt} className="w-full rounded-xl border-[3px] border-ink" />
+                <img
+                  src={shot.src}
+                  alt={shot.alt}
+                  className="h-[340px] w-full rounded-xl border-[3px] border-ink object-cover object-top sm:h-[420px]"
+                />
               </div>
             ))}
           </div>
@@ -108,7 +119,7 @@ export default function Landing() {
           <div className="brutal rounded-2xl bg-sun p-7 text-center">
             <h2 className="mb-3 text-2xl font-black sm:text-4xl">جرّبه دلوقتي</h2>
             <p className="mb-6 text-lg font-bold text-ink/75">
-              بيفتح على طول من المتصفح، ومن غير ما تعمل حساب.
+              بيفتح على طول من المتصفح، من غير ما تعمل حساب ومن غير إعلانات.
             </p>
             <a href="/" className="brutal-btn inline-block rounded-full bg-white px-8 py-4 text-xl font-black">
               افتح {BRAND.ar} ▶
@@ -118,7 +129,9 @@ export default function Landing() {
 
         <footer className="border-t-[3px] border-ink/15 pt-5 text-center">
           <p className="text-lg font-black">{BRAND.ar} · <span dir="ltr">{BRAND.en}</span></p>
-          <p className="mt-1 text-sm font-bold text-ink/55">اتعمل لرياض الأطفال المصرية.</p>
+          <p className="mt-1 text-sm font-bold text-ink/55">
+            ماشي على ترتيب ومواضيع منهج رياض الأطفال المصري — مش تابع لأي جهة رسمية.
+          </p>
         </footer>
       </div>
     </main>

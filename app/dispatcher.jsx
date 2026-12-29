@@ -16,6 +16,11 @@ import {
   SpellActivity,
   WordPicActivity,
 } from './games2';
+import { ColorCardsActivity, ColorTrainActivity } from './colors';
+import { AnimalSoundActivity, BabyMatchActivity, WildFarmActivity } from './animals';
+import { MusicActivity, PuzzleActivity } from './play';
+import { QuizActivity } from './quiz';
+import { FirstSoundActivity, SoundHuntActivity } from './phonics';
 
 const REGISTRY = {
   trace: TraceActivity,
@@ -44,6 +49,16 @@ const REGISTRY = {
   sizecmp: SizeCompareActivity,
   missing: MissingActivity,
   ntrace: NumTraceActivity,
+  colortrain: ColorTrainActivity,
+  colorcards: ColorCardsActivity,
+  wildfarm: WildFarmActivity,
+  babymatch: BabyMatchActivity,
+  animalsound: AnimalSoundActivity,
+  puzzle: PuzzleActivity,
+  music: MusicActivity,
+  quiz: QuizActivity,
+  firstsound: FirstSoundActivity,
+  soundhunt: SoundHuntActivity,
 };
 
 export function Activity(props) {

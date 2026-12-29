@@ -95,3 +95,63 @@ body {
 .animate-float-up {
   animation: float-up 700ms ease-out both;
 }
+
+/* ------------------------------------------------ احتفال نهاية المستوى */
+
+@keyframes confetti-fly {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.35); opacity: 0; }
+  7% { opacity: 1; }
+  42% { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot-mid)) scale(1); opacity: 1; }
+  100% { transform: translate3d(calc(var(--dx) * 1.18), calc(var(--dy) + 105vh), 0) rotate(var(--rot-end)) scale(0.9); opacity: 0; }
+}
+.confetti-piece {
+  animation: confetti-fly var(--dur) cubic-bezier(0.2, 0.62, 0.42, 1) var(--delay) both;
+  will-change: transform, opacity;
+}
+
+@keyframes burst-ring {
+  0% { width: 0; height: 0; opacity: 0.85; }
+  100% { width: 82vmin; height: 82vmin; opacity: 0; }
+}
+.burst-ring {
+  animation: burst-ring 720ms cubic-bezier(0.16, 0.8, 0.4, 1) both;
+}
+
+@keyframes star-pop {
+  0% { transform: scale(0) rotate(-35deg); opacity: 0; }
+  62% { transform: scale(1.28) rotate(7deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.star-pop {
+  animation: star-pop 460ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes panel-rise {
+  0% { transform: translateY(28px) scale(0.9); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.panel-rise {
+  animation: panel-rise 340ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+
+/* الطباعة: الشهادة بس */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+  }
+  main {
+    background: #fff !important;
+  }
+}

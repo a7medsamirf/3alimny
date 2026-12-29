@@ -309,7 +309,7 @@ export function SeqActivity({ onStar, onComplete, onBack }) {
   return (
     <ActivityShell title="الأرقام الناقصة" emoji="🪜" step={round + 1} total={TOTAL} onBack={onBack}>
       <p className="mb-3 text-center text-base font-black text-ink/65">كمّل السطر — مين الرقم الناقص؟</p>
-      <div className="mb-4 flex flex-row-reverse items-center justify-center gap-2">
+      <div className="mb-4 flex items-center justify-center gap-2">
         {data.seq.map((n, i) => (
           <span
             key={`s${i}`}
@@ -614,7 +614,7 @@ export function FindColorActivity({ onStar, onComplete, onBack }) {
         <span className="text-lg font-black">
           لاقي كل {data.target.name}
           <br />
-          <span className="text-sm font-bold text-ink/60">لقيت {found.length} من 4</span>
+          <span className="text-sm font-bold text-ink/60">لقيت {arabicNumber(found.length)} من ٤</span>
         </span>
       </div>
       <div className="grid grid-cols-4 gap-2.5">
@@ -679,15 +679,43 @@ export function SizeCompareActivity({ onStar, onComplete, onBack }) {
 
 /* ------------------------------------------------ 12) إيه الناقص؟ */
 
-const MISSING_POOL = ['🍎', '🍌', '🍇', '🐟', '⭐', '🌹', '🚗', '🐝', '🎈', '🐢', '☀️', '🌙'];
+/* نمط متكرر (٢ أو ٣ عناصر) والخانة المخفية بتتحل من النمط نفسه، مش تخمين.
+   كل العناصر من عيلة واحدة (فواكه مع فواكه، عربيات مع عربيات) عشان الطفل
+   يستنتج بالقاعدة مش بالشكل. */
+
+const PATTERN_FAMILIES = [
+  ['🍎', '🍌', '🍇', '🍋', '🍉', '🍓', '🍊', '🍐'],
+  ['🦁', '🐴', '🐑', '🐘', '🦒', '🐸', '🐔', '🐟', '🐝', '🦊'],
+  ['🚗', '✈️', '🚕', '🚌', '🚲', '🚂', '🚀', '🚢'],
+  ['🎈', '🧸', '🪀', '⚽', '🎮', '🪁', '📖', '✏️'],
+  ['🌹', '🌻', '🌷', '🌼', '🌵', '🌳', '🍀'],
+];
+
+function makePatternRow(period, length) {
+  const family = pickOne(PATTERN_FAMILIES);
+  const cycle = shuffle(family).slice(0, period);
+  const seq = Array.from({ length }, (_, i) => cycle[i % period]);
+  /* الخانة المخفية لازم يكون عنصرها ظاهر في مكان تاني، وإلا يبقى فيه أكتر من إجابة صح */
+  const holes = [];
+  for (let i = 1; i < length - 1; i += 1) {
+    if (seq.filter((e, j) => j !== i && e === seq[i]).length > 0) holes.push(i);
+  }
+  if (!holes.length) return null;
+  const hole = pickOne(holes);
+  const answer = seq[hole];
+  const others = shuffle(family.filter((e) => !cycle.includes(e))).slice(0, 2);
+  const options = shuffle([answer, ...others].map((e, i) => ({ key: `m${i}`, emoji: e, right: e === answer })));
+  return { seq, hole, answer, options };
+}
 
 function makeMissing() {
-  const set = shuffle(MISSING_POOL).slice(0, 4);
-  const hidden = Math.floor(Math.random() * 4);
-  const answer = set[hidden];
-  const others = shuffle(MISSING_POOL.filter((e) => !set.includes(e))).slice(0, 2);
-  const options = shuffle([answer, ...others].map((e, i) => ({ key: `m${i}`, emoji: e, right: e === answer })));
-  return { set, hidden, answer, options };
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const period = Math.random() < 0.6 ? 2 : 3;
+    const length = period === 3 ? 5 : Math.random() < 0.5 ? 4 : 5;
+    const round = makePatternRow(period, length);
+    if (round) return round;
+  }
+  return makePatternRow(2, 4);
 }
 
 export function MissingActivity({ onStar, onComplete, onBack }) {
@@ -696,16 +724,16 @@ export function MissingActivity({ onStar, onComplete, onBack }) {
 
   return (
     <ActivityShell title="إيه الناقص؟" emoji="❓" step={round + 1} total={TOTAL} onBack={onBack}>
-      <p className="mb-3 text-center text-base font-black text-ink/65">واحد من دول ناقص — دوّر عليه</p>
-      <div className="brutal mb-4 flex flex-row-reverse items-center justify-center gap-2 bg-white p-4">
-        {data.set.map((e, i) => (
+      <p className="mb-3 text-center text-base font-black text-ink/65">كمّل النمط — إيه اللي ناقص؟</p>
+      <div className="brutal mb-4 flex items-center justify-center gap-2 bg-white p-4">
+        {data.seq.map((e, i) => (
           <span
             key={`ms${i}`}
-            className={`flex h-14 w-14 items-center justify-center rounded-xl border-[3px] border-ink text-3xl ${
-              i === data.hidden ? (flash ? 'bg-leaf' : 'bg-sun') : 'bg-cream'
+            className={`flex h-14 w-12 items-center justify-center rounded-xl border-[3px] border-ink text-3xl ${
+              i === data.hole ? (flash ? 'bg-leaf' : 'bg-sun') : 'bg-cream'
             }`}
           >
-            {i === data.hidden ? (flash ? e : '❓') : e}
+            {i === data.hole ? (flash ? e : '❓') : e}
           </span>
         ))}
       </div>
@@ -721,7 +749,7 @@ export function MissingActivity({ onStar, onComplete, onBack }) {
           </OptionCard>
         ))}
       </div>
-      <Toast kind={flash ? 'good' : null} text="لقيته! ⭐" />
+      <Toast kind={flash ? 'good' : null} text="كمّلت النمط! ⭐" />
     </ActivityShell>
   );
 }
