@@ -10,6 +10,8 @@ import {
   PALETTE,
   arabicNumber,
   levelItems,
+  letterPool,
+  numberPool,
   pickOne,
   shuffle,
   stripDiacritics,
@@ -74,14 +76,17 @@ export function TraceBoard({ letter, onDone, resetKey }) {
     bctx.fillRect(0, 0, px, px);
     bctx.save();
     bctx.scale(dpr, dpr);
-    const glyph = Math.round(size * 0.6);
-    bctx.font = `900 ${glyph}px "AppGlyph", "Noto Naskh Arabic", Tahoma, sans-serif`;
+    const glyph = Math.round(size * (letter.latin ? 0.66 : 0.6));
+    const glyphFont = letter.latin
+      ? `900 ${glyph}px "Arial Black", "Segoe UI", Arial, sans-serif`
+      : `900 ${glyph}px "AppGlyph", "Noto Naskh Arabic", Tahoma, sans-serif`;
+    bctx.font = glyphFont;
     bctx.textAlign = 'center';
     bctx.textBaseline = 'middle';
     const gy = size / 2 + size * 0.04;
     bctx.fillStyle = '#efe9d6';
     bctx.fillText(letter.l, size / 2, gy);
-    guideRef.current = { font: `900 ${glyph}px "AppGlyph", "Noto Naskh Arabic", Tahoma, sans-serif`, x: size / 2, y: gy };
+    guideRef.current = { font: glyphFont, x: size / 2, y: gy };
     bctx.lineWidth = Math.max(4, size * 0.014);
     bctx.strokeStyle = '#a89a76';
     bctx.lineJoin = 'round';
@@ -112,7 +117,7 @@ export function TraceBoard({ letter, onDone, resetKey }) {
       tctx.clearRect(0, 0, px, px);
     }
     setPct(0);
-  }, [letter.l, size, resetKey]);
+  }, [letter.l, letter.latin, size, resetKey]);
 
   const measureCoverage = useCallback(() => {
     const s = statsRef.current;
@@ -1127,9 +1132,9 @@ export function OrderActivity({ level, onStar, onComplete, onBack }) {
 
 /* ------------------------------------------------ 11) دور على الحرف */
 
-function makeFindRound(items) {
+function makeFindRound(items, pool = LETTERS) {
   const target = pickOne(items);
-  const others = shuffle(LETTERS.filter((x) => x.l !== target.l));
+  const others = shuffle(pool.filter((x) => x.l !== target.l));
   const hits = Array.from({ length: 4 }).map((_, i) => ({ key: `h${i}`, label: target.l, hit: true }));
   const misses = others.slice(0, 8).map((x, i) => ({ key: `m${i}`, label: x.l, hit: false }));
   return { target, cells: shuffle([...hits, ...misses]) };
@@ -1139,7 +1144,7 @@ export function FindActivity({ level, onStar, onComplete, onBack }) {
   const items = useMemo(() => levelItems(level), [level]);
   const TOTAL = 3;
   const [round, setRound] = useState(0);
-  const [roundData, setRoundData] = useState(() => makeFindRound(items));
+  const [roundData, setRoundData] = useState(() => makeFindRound(items, letterPool(level)));
   const [found, setFound] = useState([]);
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
@@ -1165,7 +1170,7 @@ export function FindActivity({ level, onStar, onComplete, onBack }) {
         } else {
           setRound(round + 1);
           setFound([]);
-          setRoundData(makeFindRound(items));
+          setRoundData(makeFindRound(items, letterPool(level)));
         }
       }, 900);
     }
@@ -1206,9 +1211,9 @@ export function FindActivity({ level, onStar, onComplete, onBack }) {
 
 /* ------------------------------------------------ 12) الحرف الأول */
 
-function makeFirstRound(items) {
+function makeFirstRound(items, pool = LETTERS) {
   const target = pickOne(items);
-  const distractors = shuffle(LETTERS.filter((x) => x.l !== target.l)).slice(0, 3);
+  const distractors = shuffle(pool.filter((x) => x.l !== target.l)).slice(0, 3);
   const choices = shuffle([
     { key: target.l, label: target.l, right: true },
     ...distractors.map((x) => ({ key: x.l, label: x.l, right: false })),
@@ -1220,7 +1225,7 @@ export function FirstLetterActivity({ level, onStar, onComplete, onBack }) {
   const items = useMemo(() => levelItems(level), [level]);
   const TOTAL = 4;
   const [round, setRound] = useState(0);
-  const [q, setQ] = useState(() => makeFirstRound(items));
+  const [q, setQ] = useState(() => makeFirstRound(items, letterPool(level)));
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
 
@@ -1239,7 +1244,7 @@ export function FirstLetterActivity({ level, onStar, onComplete, onBack }) {
       if (round + 1 >= TOTAL) onComplete();
       else {
         setRound(round + 1);
-        setQ(makeFirstRound(items));
+        setQ(makeFirstRound(items, letterPool(level)));
       }
     }, 900);
   };
@@ -1275,7 +1280,7 @@ export function FirstLetterActivity({ level, onStar, onComplete, onBack }) {
 
 function makeCountRound(items) {
   const target = pickOne(items);
-  const others = shuffle(NUMBERS.filter((x) => x.n !== target.n)).slice(0, 3);
+  const others = shuffle(numberPool(level).filter((x) => x.n !== target.n)).slice(0, 3);
   return { target, options: shuffle([target, ...others]) };
 }
 

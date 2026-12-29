@@ -61,7 +61,7 @@ export function LettersScreen({ onPick, onBack, letters = LETTERS, levels = LEVE
               onClick={() => onPick(letter.id)}
               className={`tile ${tint[level.id] || 'bg-sun'} min-h-[5.4rem]`}
             >
-              <span className="tile-art py-2 text-[1.9rem] font-black text-ink">{letter.l}</span>
+              <span className="tile-art py-2 text-[1.9rem] font-black text-white">{letter.l}</span>
               <span className="tile-band py-1 text-[0.58rem]">{letter.name}</span>
             </button>
           );
@@ -338,39 +338,3 @@ export function ArabicScreen({
   );
 }
 
-export function EnglishScreen({ onBack }) {
-  const { t } = useLang();
-  const items = [t('english.item1'), t('english.item2'), t('english.item3')];
-  return (
-    <ScreenShell>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <h2 className="section-title">{t('english.title')}</h2>
-          <p className="section-sub">English — {t('area.english.soon')}</p>
-        </div>
-        <BackButton onClick={onBack} />
-      </div>
-
-      <div className="brutal bg-aqua p-5 text-center text-white">
-        <p className="text-5xl font-black leading-none">A B C</p>
-        <p className="mt-2 text-lg font-black">{t('area.english.soon')} 🔒</p>
-      </div>
-
-      <div className="brutal mt-3 bg-white p-4">
-        <p className="mb-3 text-base font-bold text-ink/70">{t('english.lead')}</p>
-        <div className="flex flex-col gap-2">
-          {items.map((line) => (
-            <p key={line} className="flex items-center gap-2 text-base font-black">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-[3px] border-ink bg-cream text-[0.7rem]">
-                ✓
-              </span>
-              {line}
-            </p>
-          ))}
-        </div>
-      </div>
-
-      <p className="pill mt-3 w-full justify-center bg-white text-center text-sm">{t('english.note')}</p>
-    </ScreenShell>
-  );
-}

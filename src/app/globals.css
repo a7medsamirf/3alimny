@@ -171,3 +171,26 @@ body {
     background: #fff !important;
   }
 }
+
+/* احترام تقليل الحركة: أي جهاز طالب حركة أقل، الزخرفة بتتشال ويسيب فايد بسيط */
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece,
+  .burst-ring,
+  .star-pop,
+  .panel-rise,
+  .animate-pop,
+  .animate-float-up,
+  .animate-shake,
+  .animate-sheet {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .confetti-piece {
+    display: none !important;
+  }
+  .brutal-btn,
+  .brutal-btn-sm,
+  .tile {
+    transition: none !important;
+  }
+}

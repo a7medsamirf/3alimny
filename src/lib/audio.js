@@ -174,7 +174,15 @@ export function playCelebrate() {
   playFile(clipUrl(name));
 }
 
+/* الغلط الهادي: في مسار الإنجليزي بنسكت صوت الخطأ ونسيب اللمسة الحمرا بس */
+let wrongMuted = false;
+
+export function setWrongMuted(value) {
+  wrongMuted = Boolean(value);
+}
+
 export function playWrong() {
+  if (wrongMuted) return null;
   lastWrong = pickDifferent(WRONG, lastWrong);
   playFile(`${FEEDBACK_DIR}/${lastWrong}.${AUDIO.ext}`);
   return lastWrong;

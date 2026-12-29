@@ -5,6 +5,7 @@ import { playCelebrate, useClip } from '@/lib/audio';
 import { BRAND } from '@/config/brand';
 import { LANGS, useLang } from '@/lib/i18n';
 import { arabicNumber } from '@/data/curriculum';
+import { Icon } from '@/components/icons';
 
 export function ScreenShell({ children }) {
   return <div className="pb-1">{children}</div>;
@@ -44,8 +45,12 @@ export function TopBar({ stars, onParents }) {
       </div>
       <div className="flex items-center gap-1.5">
         <LangSwitch />
-        <span className="pill bg-sun text-ink">⭐ {arabicNumber(stars)}</span>
+        <span className="pill bg-sun text-ink">
+          <Icon name="star" size={14} className="text-ink" />
+          {arabicNumber(stars)}
+        </span>
         <button type="button" onClick={onParents} className="pill bg-white text-ink">
+          <Icon name="parents" size={14} className="text-ink" />
           {t('top.parents')}
         </button>
       </div>
@@ -63,7 +68,7 @@ export function BackButton({ onClick, label }) {
       className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border-[3px] border-ink bg-white px-3.5 py-1.5 text-sm font-black shadow-hardsm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
       aria-label={text}
     >
-      <span className="text-base leading-none">→</span>
+      <Icon name="back" size={18} />
       <span>{text}</span>
     </button>
   );
@@ -322,6 +327,15 @@ export function Celebration({
   onBack,
 }) {
   const particles = useMemo(() => makeParticles(260), []);
+  const mood = useMemo(() => {
+    const moods = [
+      { emoji: '🏆', title: 'مبروك! 🎉' },
+      { emoji: '🎉', title: 'برافو عليك! 🌟' },
+      { emoji: '🥳', title: 'عملتها! 🎊' },
+      { emoji: '🌟', title: 'تمام كده! ✨' },
+    ];
+    return moods[Math.floor(Math.random() * moods.length)];
+  }, []);
   const [phase, setPhase] = useState('burst');
   const [closed, setClosed] = useState(false);
 
@@ -359,8 +373,8 @@ export function Celebration({
               ✕
             </button>
 
-            <p className="text-6xl leading-none">{emoji}</p>
-            <p className="mt-2 text-2xl font-black">مبروك! 🎉</p>
+            <p className="text-6xl leading-none">{mood.emoji || emoji}</p>
+            <p className="mt-2 text-2xl font-black">{mood.title}</p>
             <p className="mt-1 text-base font-black text-ink/70">{title}</p>
             {subtitle ? <p className="mt-0.5 text-xs font-bold text-ink/50">{subtitle}</p> : null}
 

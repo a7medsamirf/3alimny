@@ -23,6 +23,12 @@ export const NAV_SCREENS = [
   'home',
   'arabic',
   'english',
+  'enLetters',
+  'enLetter',
+  'enNumbers',
+  'enNumber',
+  'enWords',
+  'enWordList',
   'letters',
   'letter',
   'numbers',
@@ -88,7 +94,7 @@ export const GAME_COLORS = {
 
 export const AREAS = [
   { key: 'arabic', art: 'أ', color: 'bg-bubble', title: 'العربي', sub: 'حروف وأرقام وألوان', tag: '٢٨ حرف · ٢١ رقم · ١٢ لون' },
-  { key: 'english', art: 'A', color: 'bg-aqua', title: 'English', sub: 'لسه جاي', tag: 'قريبًا', locked: true },
+  { key: 'english', art: 'A', color: 'bg-aqua', title: 'English', sub: 'حروف وأرقام وكلمات', tag: '٢٦ حرف · ٢٠ رقم' },
   { key: 'games', art: '🎮', color: 'bg-leaf', title: 'الألعاب', sub: 'ألعاب تنمية مهارات', tag: `${arabicNumber(SKILL_GAMES.length)} لعبة` },
 ];
 

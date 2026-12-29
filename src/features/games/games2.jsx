@@ -3,7 +3,7 @@
 /* أنشطة إضافية — كلها باللمس، بنفس لغة التصميم */
 
 import { useMemo, useState } from 'react';
-import { LETTERS, NUMBERS, arabicNumber, levelItems, pickOne, shuffle } from '@/data/curriculum';
+import { LETTERS, NUMBERS, arabicNumber, letterPool, levelItems, pickOne, shuffle, spellAlphabet, spellPool } from '@/data/curriculum';
 import { ActivityShell, Toast } from '@/components/ui';
 import { playWrong } from '@/lib/audio';
 import { TraceBoard } from '@/features/games/activities';
@@ -81,19 +81,21 @@ const SPELL = [
   { w: 'دب', emoji: '🐻' },
 ];
 
-function makeSpell() {
-  const item = pickOne(SPELL);
+function makeSpell(words = SPELL, alphabet = 'بتلمنكسرحجدفص') {
+  const item = pickOne(words);
   const letters = item.w.split('');
-  const pool = 'بتلمنكسرحجدفص'.split('').filter((c) => !letters.includes(c));
+  const pool = alphabet.split('').filter((c) => !letters.includes(c));
   const tiles = shuffle([...letters, pickOne(pool)].map((c, i) => ({ key: `${c}-${i}`, c })));
   return { item, letters, tiles };
 }
 
-export function SpellActivity({ onStar, onComplete, onBack }) {
+export function SpellActivity({ level, onStar, onComplete, onBack }) {
   const TOTAL = 4;
   const [round, setRound] = useState(0);
   const [pos, setPos] = useState(0);
-  const [data, setData] = useState(makeSpell);
+  const words = useMemo(() => spellPool(level), [level]);
+  const alphabet = useMemo(() => spellAlphabet(level), [level]);
+  const [data, setData] = useState(() => makeSpell(spellPool(level), spellAlphabet(level)));
   const [used, setUsed] = useState([]);
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
@@ -121,7 +123,7 @@ export function SpellActivity({ onStar, onComplete, onBack }) {
       setRound(round + 1);
       setPos(0);
       setUsed([]);
-      setData(makeSpell());
+      setData(makeSpell(words, alphabet));
     }, 820);
   };
 
@@ -169,9 +171,9 @@ export function SpellActivity({ onStar, onComplete, onBack }) {
 
 /* ------------------------------------------------ 2) حرف وكلمة */
 
-function makeWordPic(items) {
+function makeWordPic(items, pool = LETTERS) {
   const target = pickOne(items);
-  const others = shuffle(LETTERS.filter((x) => x.l !== target.l && x.word !== target.word)).slice(0, 2);
+  const others = shuffle(pool.filter((x) => x.l !== target.l && x.word !== target.word)).slice(0, 2);
   const options = shuffle([
     { key: 'right', emoji: target.emoji, word: target.word, right: true },
     ...others.map((o, i) => ({ key: `d${i}`, emoji: o.emoji, word: o.word, right: false })),
@@ -182,7 +184,7 @@ function makeWordPic(items) {
 export function WordPicActivity({ level, onStar, onComplete, onBack }) {
   const items = useMemo(() => levelItems(level), [level]);
   const TOTAL = 4;
-  const { round, data, flash, wrong, good, bad } = useQuiz(TOTAL, () => makeWordPic(items), onStar, onComplete);
+  const { round, data, flash, wrong, good, bad } = useQuiz(TOTAL, () => makeWordPic(items, letterPool(level)), onStar, onComplete);
 
   return (
     <ActivityShell title="حرف وكلمة" emoji="🖼️" step={round + 1} total={TOTAL} onBack={onBack}>

@@ -2,6 +2,8 @@
    أسماء ملفات الصوت مربوطة بالحرف نفسه (letter-alif، letter-sin ...) مش برقم مكانه في القائمة،
    فأي إعادة ترتيب للقائمة مش بتبدّل الصوت اللي الطفل بيسمعه. */
 
+import { EN_LETTERS, EN_NUMBERS, EN_SPELL } from '@/data/english';
+
 export const AUDIO = { ext: 'mp3', dir: '/audio' };
 
 export const LETTERS = [
@@ -254,6 +256,27 @@ export function stripDiacritics(word) {
 
 export function levelItems(level) {
   if (level.kind === 'letters') return level.letters.map((id) => LETTERS[id - 1]);
+  if (level.kind === 'enLetters') return level.letters.map((id) => EN_LETTERS[id - 1]);
   if (level.kind === 'numbers') return level.numbers.map((n) => NUMBERS[n]);
+  if (level.kind === 'enNumbers') return level.numbers.map((n) => EN_NUMBERS[n - 1]);
   return level.madd.map((id) => MADD[id - 1]);
+}
+
+/* مجمّع البدائل اللي الألعاب بتجيب منه الاختيارات الغلط:
+   عربي للعربي وإنجليزي للإنجليزي، عشان الاختيارات تبقى من نفس اللغة. */
+export function letterPool(level) {
+  return level && level.kind === 'enLetters' ? EN_LETTERS : LETTERS;
+}
+
+export function numberPool(level) {
+  return level && level.kind === 'enNumbers' ? EN_NUMBERS : NUMBERS;
+}
+
+/* كلمات التهجية: عربي للعربي وإنجليزي للإنجليزي */
+export function spellPool(level) {
+  return level && level.kind === 'enLetters' ? EN_SPELL : SPELL;
+}
+
+export function spellAlphabet(level) {
+  return level && level.kind === 'enLetters' ? 'abcdefghijklmnopqrstuvwxyz' : 'بتلمنكسرحجدفص';
 }

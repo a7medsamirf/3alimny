@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ACTIVITIES, LEVELS, levelItems } from '@/data/curriculum';
+import { NAV_SCREENS } from '@/config/constants';
 
 import { getCurriculum } from '@/config/content';
-import { playPraise } from '@/lib/audio';
+import { playPraise, setWrongMuted } from '@/lib/audio';
 import { DEFAULT_LANG, LangContext, dirOf, t as tr } from '@/lib/i18n';
 import { miniLevel } from '@/lib/progress';
 import { useProgress } from '@/hooks/useProgress';
@@ -13,7 +14,6 @@ import { BottomNav } from '@/components/BottomNav';
 import { HomeScreen } from '@/features/home/HomeScreen';
 import {
   ArabicScreen,
-  EnglishScreen,
   LetterScreen,
   LettersScreen,
   MaddCardScreen,
@@ -21,6 +21,17 @@ import {
   NumberScreen,
   NumbersScreen,
 } from '@/features/curriculum/CurriculumScreens';
+import {
+  EnglishScreen,
+  EnLetterScreen,
+  EnLettersScreen,
+  EnNumberScreen,
+  EnNumbersScreen,
+  EnWordListScreen,
+  EnWordsScreen,
+  useHeardLetters,
+} from '@/features/english/EnglishScreens';
+import { enLetterLevel, enNumberLevel } from '@/data/english';
 import {
   DoneScreen,
   LetterLesson,
@@ -48,6 +59,13 @@ export function KidsApp() {
   );
 
   const [screen, setScreen] = useState('home');
+
+  /* لينك مباشر لشاشة: /#enLetters يفتح الحروف الإنجليزية مثلاً.
+     الافتراضي دايماً الرئيسية، والقراءة بعد التحميل عشان مفيش اختلاف مع السيرفر. */
+  useEffect(() => {
+    const hash = (window.location.hash || '').replace('#', '');
+    if (hash && NAV_SCREENS.includes(hash)) setScreen(hash);
+  }, []);
   const [levelIndex, setLevelIndex] = useState(0);
   const [step, setStep] = useState(0);
   const [earned, setEarned] = useState(0);
@@ -56,6 +74,10 @@ export function KidsApp() {
   const [maddId, setMaddId] = useState(1);
   const [colorIndex, setColorIndex] = useState(0);
   const [animalIndex, setAnimalIndex] = useState(0);
+  const [enLetterId, setEnLetterId] = useState(1);
+  const [enNumberN, setEnNumberN] = useState(1);
+  const [enWordGroup, setEnWordGroup] = useState('colors');
+  const { heard, markHeard, count: heardCount } = useHeardLetters();
   const [session, setSession] = useState(null);
   const [sessionStars, setSessionStars] = useState(0);
   const [sessionKey, setSessionKey] = useState(0);
@@ -86,6 +108,13 @@ export function KidsApp() {
   useEffect(() => {
     if (screen === 'miniDone' || screen === 'done') setInstallArmed(true);
   }, [screen]);
+
+  /* في مسار الإنجليزي الغلط هادي: مفيش صوت خطأ، اللمسة الحمرا والرجوع بس */
+  useEffect(() => {
+    const english = session && session.level && String(session.level.kind).startsWith('en');
+    setWrongMuted(Boolean(english));
+    return () => setWrongMuted(false);
+  }, [session]);
 
   useEffect(() => {
     if (screen !== 'home') return undefined;
@@ -148,6 +177,14 @@ export function KidsApp() {
 
   const startGame = useCallback((activity, seed = 0, back = 'games') => {
     setSession({ level: miniLevel(activity, seed), back });
+    setSessionStars(0);
+    setSessionKey((k) => k + 1);
+    setScreen('session');
+  }, []);
+
+  /* نفس محرّك الألعاب، بس بمحتوى إنجليزي */
+  const startEnGame = useCallback((activity, seed = 0, back = 'english', kind = 'letters') => {
+    setSession({ level: kind === 'numbers' ? enNumberLevel(activity, seed) : enLetterLevel(activity, seed), back });
     setSessionStars(0);
     setSessionKey((k) => k + 1);
     setScreen('session');
@@ -277,7 +314,71 @@ export function KidsApp() {
               />
             )}
 
-            {screen === 'english' && <EnglishScreen onBack={() => setScreen('home')} />}
+            {screen === 'english' && (
+              <EnglishScreen
+                heardCount={heardCount}
+                onLetters={() => setScreen('enLetters')}
+                onNumbers={() => setScreen('enNumbers')}
+                onWords={() => setScreen('enWords')}
+                onBack={() => setScreen('home')}
+              />
+            )}
+
+            {screen === 'enLetters' && (
+              <EnLettersScreen
+                heard={heard}
+                onHear={markHeard}
+                onPick={(id) => {
+                  setEnLetterId(id);
+                  setScreen('enLetter');
+                }}
+                onBack={() => setScreen('english')}
+              />
+            )}
+
+            {screen === 'enLetter' && (
+              <EnLetterScreen
+                letterId={enLetterId}
+                heard={heard}
+                onHear={markHeard}
+                onStar={() => addStar()}
+                onStep={setEnLetterId}
+                onPlay={(game, seed) => startEnGame(game, seed, 'enLetter')}
+                onBack={() => setScreen('enLetters')}
+              />
+            )}
+
+            {screen === 'enNumbers' && (
+              <EnNumbersScreen
+                onPick={(n) => {
+                  setEnNumberN(n);
+                  setScreen('enNumber');
+                }}
+                onBack={() => setScreen('english')}
+              />
+            )}
+
+            {screen === 'enNumber' && (
+              <EnNumberScreen
+                n={enNumberN}
+                onPlay={(game, seed) => startEnGame(game, seed, 'enNumber', 'numbers')}
+                onBack={() => setScreen('enNumbers')}
+              />
+            )}
+
+            {screen === 'enWords' && (
+              <EnWordsScreen
+                onPick={(key) => {
+                  setEnWordGroup(key);
+                  setScreen('enWordList');
+                }}
+                onBack={() => setScreen('english')}
+              />
+            )}
+
+            {screen === 'enWordList' && (
+              <EnWordListScreen groupKey={enWordGroup} onBack={() => setScreen('enWords')} />
+            )}
 
             {screen === 'letters' && (
               <LettersScreen
