@@ -341,7 +341,7 @@ export function KidsApp() {
                 letterId={enLetterId}
                 heard={heard}
                 onHear={markHeard}
-                onStar={() => addStar()}
+                onStar={() => addStar({ silent: true })}
                 onStep={setEnLetterId}
                 onPlay={(game, seed) => startEnGame(game, seed, 'enLetter')}
                 onBack={() => setScreen('enLetters')}
@@ -361,6 +361,7 @@ export function KidsApp() {
             {screen === 'enNumber' && (
               <EnNumberScreen
                 n={enNumberN}
+                onStep={setEnNumberN}
                 onPlay={(game, seed) => startEnGame(game, seed, 'enNumber', 'numbers')}
                 onBack={() => setScreen('enNumbers')}
               />
@@ -415,6 +416,7 @@ export function KidsApp() {
             {screen === 'number' && (
               <NumberScreen
                 n={numberN}
+                onStep={setNumberN}
                 onPlay={(game, seed) => startGame(game, seed, 'number')}
                 onBack={() => setScreen('numbers')}
               />

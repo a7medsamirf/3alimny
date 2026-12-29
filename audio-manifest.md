@@ -5,109 +5,109 @@
 
 | # | الملف (public/audio/…) | النص الإنجليزي بالظبط | فين بيستخدم | ملاحظة |
 | --- | --- | --- | --- | --- |
-| 1 | `en/letter-a.mp3` | A. A for Apple. | حرف A |  |
-| 2 | `en/name-a.mp3` | ay | اسم حرف A | اسم الحرف بس |
-| 3 | `en/sound-a.mp3` | ah. ah. | صوت حرف A | الصوت الصوتي مرتين |
+| 1 | `en/letter-a.mp3` | A. A for Apple. | حرف A | الحرف + الكلمة |
+| 2 | `en/name-a.mp3` | A. | اسم حرف A | الحرف الكبير + نقطة (W: Double you.) |
+| 3 | `en/sound-a.mp3` | A says ah. A says ah. | صوت حرف A | صيغة X says … |
 | 4 | `en/word-a.mp3` | Apple | كلمة A |  |
-| 5 | `en/letter-b.mp3` | B. B for Ball. | حرف B |  |
-| 6 | `en/name-b.mp3` | bee | اسم حرف B | اسم الحرف بس |
-| 7 | `en/sound-b.mp3` | buh. buh. | صوت حرف B | الصوت الصوتي مرتين |
+| 5 | `en/letter-b.mp3` | B. B for Ball. | حرف B | الحرف + الكلمة |
+| 6 | `en/name-b.mp3` | B. | اسم حرف B | الحرف الكبير + نقطة (W: Double you.) |
+| 7 | `en/sound-b.mp3` | B says buh. B says buh. | صوت حرف B | صيغة X says … |
 | 8 | `en/word-b.mp3` | Ball | كلمة B |  |
-| 9 | `en/letter-c.mp3` | C. C for Cat. | حرف C |  |
-| 10 | `en/name-c.mp3` | see | اسم حرف C | اسم الحرف بس |
-| 11 | `en/sound-c.mp3` | kuh. kuh. | صوت حرف C | الصوت الصوتي مرتين |
+| 9 | `en/letter-c.mp3` | C. C for Cat. | حرف C | الحرف + الكلمة |
+| 10 | `en/name-c.mp3` | C. | اسم حرف C | الحرف الكبير + نقطة (W: Double you.) |
+| 11 | `en/sound-c.mp3` | C says kuh. C says kuh. | صوت حرف C | صيغة X says … |
 | 12 | `en/word-c.mp3` | Cat | كلمة C |  |
-| 13 | `en/letter-d.mp3` | D. D for Dog. | حرف D |  |
-| 14 | `en/name-d.mp3` | dee | اسم حرف D | اسم الحرف بس |
-| 15 | `en/sound-d.mp3` | duh. duh. | صوت حرف D | الصوت الصوتي مرتين |
+| 13 | `en/letter-d.mp3` | D. D for Dog. | حرف D | الحرف + الكلمة |
+| 14 | `en/name-d.mp3` | D. | اسم حرف D | الحرف الكبير + نقطة (W: Double you.) |
+| 15 | `en/sound-d.mp3` | D says duh. D says duh. | صوت حرف D | صيغة X says … |
 | 16 | `en/word-d.mp3` | Dog | كلمة D |  |
-| 17 | `en/letter-e.mp3` | E. E for Egg. | حرف E |  |
-| 18 | `en/name-e.mp3` | ee | اسم حرف E | اسم الحرف بس |
-| 19 | `en/sound-e.mp3` | eh. eh. | صوت حرف E | الصوت الصوتي مرتين |
+| 17 | `en/letter-e.mp3` | E. E for Egg. | حرف E | الحرف + الكلمة |
+| 18 | `en/name-e.mp3` | E. | اسم حرف E | الحرف الكبير + نقطة (W: Double you.) |
+| 19 | `en/sound-e.mp3` | E says eh. E says eh. | صوت حرف E | صيغة X says … |
 | 20 | `en/word-e.mp3` | Egg | كلمة E |  |
-| 21 | `en/letter-f.mp3` | F. F for Fish. | حرف F |  |
-| 22 | `en/name-f.mp3` | ef | اسم حرف F | اسم الحرف بس |
-| 23 | `en/sound-f.mp3` | fff. fff. | صوت حرف F | الصوت الصوتي مرتين |
+| 21 | `en/letter-f.mp3` | F. F for Fish. | حرف F | الحرف + الكلمة |
+| 22 | `en/name-f.mp3` | F. | اسم حرف F | الحرف الكبير + نقطة (W: Double you.) |
+| 23 | `en/sound-f.mp3` | F says fff. F says fff. | صوت حرف F | صيغة X says … |
 | 24 | `en/word-f.mp3` | Fish | كلمة F |  |
-| 25 | `en/letter-g.mp3` | G. G for Grapes. | حرف G |  |
-| 26 | `en/name-g.mp3` | jee | اسم حرف G | اسم الحرف بس |
-| 27 | `en/sound-g.mp3` | guh. guh. | صوت حرف G | الصوت الصوتي مرتين |
+| 25 | `en/letter-g.mp3` | G. G for Grapes. | حرف G | الحرف + الكلمة |
+| 26 | `en/name-g.mp3` | G. | اسم حرف G | الحرف الكبير + نقطة (W: Double you.) |
+| 27 | `en/sound-g.mp3` | G says guh. G says guh. | صوت حرف G | صيغة X says … |
 | 28 | `en/word-g.mp3` | Grapes | كلمة G |  |
-| 29 | `en/letter-h.mp3` | H. H for Hat. | حرف H |  |
-| 30 | `en/name-h.mp3` | aitch | اسم حرف H | اسم الحرف بس |
-| 31 | `en/sound-h.mp3` | huh. huh. | صوت حرف H | الصوت الصوتي مرتين |
+| 29 | `en/letter-h.mp3` | H. H for Hat. | حرف H | الحرف + الكلمة |
+| 30 | `en/name-h.mp3` | H. | اسم حرف H | الحرف الكبير + نقطة (W: Double you.) |
+| 31 | `en/sound-h.mp3` | H says huh. H says huh. | صوت حرف H | صيغة X says … |
 | 32 | `en/word-h.mp3` | Hat | كلمة H |  |
-| 33 | `en/letter-i.mp3` | I. I for Ice cream. | حرف I |  |
-| 34 | `en/name-i.mp3` | eye | اسم حرف I | اسم الحرف بس |
-| 35 | `en/sound-i.mp3` | ih. ih. | صوت حرف I | الصوت الصوتي مرتين |
+| 33 | `en/letter-i.mp3` | I. I for Ice cream. | حرف I | الحرف + الكلمة |
+| 34 | `en/name-i.mp3` | I. | اسم حرف I | الحرف الكبير + نقطة (W: Double you.) |
+| 35 | `en/sound-i.mp3` | I says ih. I says ih. | صوت حرف I | صيغة X says … |
 | 36 | `en/word-i.mp3` | Ice cream | كلمة I |  |
-| 37 | `en/letter-j.mp3` | J. J for Juice. | حرف J |  |
-| 38 | `en/name-j.mp3` | jay | اسم حرف J | اسم الحرف بس |
-| 39 | `en/sound-j.mp3` | juh. juh. | صوت حرف J | الصوت الصوتي مرتين |
+| 37 | `en/letter-j.mp3` | J. J for Juice. | حرف J | الحرف + الكلمة |
+| 38 | `en/name-j.mp3` | J. | اسم حرف J | الحرف الكبير + نقطة (W: Double you.) |
+| 39 | `en/sound-j.mp3` | J says juh. J says juh. | صوت حرف J | صيغة X says … |
 | 40 | `en/word-j.mp3` | Juice | كلمة J |  |
-| 41 | `en/letter-k.mp3` | K. K for Key. | حرف K |  |
-| 42 | `en/name-k.mp3` | kay | اسم حرف K | اسم الحرف بس |
-| 43 | `en/sound-k.mp3` | kuh. kuh. | صوت حرف K | الصوت الصوتي مرتين |
+| 41 | `en/letter-k.mp3` | K. K for Key. | حرف K | الحرف + الكلمة |
+| 42 | `en/name-k.mp3` | K. | اسم حرف K | الحرف الكبير + نقطة (W: Double you.) |
+| 43 | `en/sound-k.mp3` | K says kuh. K says kuh. | صوت حرف K | صيغة X says … |
 | 44 | `en/word-k.mp3` | Key | كلمة K |  |
-| 45 | `en/letter-l.mp3` | L. L for Lion. | حرف L |  |
-| 46 | `en/name-l.mp3` | el | اسم حرف L | اسم الحرف بس |
-| 47 | `en/sound-l.mp3` | lll. lll. | صوت حرف L | الصوت الصوتي مرتين |
+| 45 | `en/letter-l.mp3` | L. L for Lion. | حرف L | الحرف + الكلمة |
+| 46 | `en/name-l.mp3` | L. | اسم حرف L | الحرف الكبير + نقطة (W: Double you.) |
+| 47 | `en/sound-l.mp3` | L says lll. L says lll. | صوت حرف L | صيغة X says … |
 | 48 | `en/word-l.mp3` | Lion | كلمة L |  |
-| 49 | `en/letter-m.mp3` | M. M for Moon. | حرف M |  |
-| 50 | `en/name-m.mp3` | em | اسم حرف M | اسم الحرف بس |
-| 51 | `en/sound-m.mp3` | mmm. mmm. | صوت حرف M | الصوت الصوتي مرتين |
+| 49 | `en/letter-m.mp3` | M. M for Moon. | حرف M | الحرف + الكلمة |
+| 50 | `en/name-m.mp3` | M. | اسم حرف M | الحرف الكبير + نقطة (W: Double you.) |
+| 51 | `en/sound-m.mp3` | M says mmm. M says mmm. | صوت حرف M | صيغة X says … |
 | 52 | `en/word-m.mp3` | Moon | كلمة M |  |
-| 53 | `en/letter-n.mp3` | N. N for Nose. | حرف N |  |
-| 54 | `en/name-n.mp3` | en | اسم حرف N | اسم الحرف بس |
-| 55 | `en/sound-n.mp3` | nnn. nnn. | صوت حرف N | الصوت الصوتي مرتين |
+| 53 | `en/letter-n.mp3` | N. N for Nose. | حرف N | الحرف + الكلمة |
+| 54 | `en/name-n.mp3` | N. | اسم حرف N | الحرف الكبير + نقطة (W: Double you.) |
+| 55 | `en/sound-n.mp3` | N says nnn. N says nnn. | صوت حرف N | صيغة X says … |
 | 56 | `en/word-n.mp3` | Nose | كلمة N |  |
-| 57 | `en/letter-o.mp3` | O. O for Orange. | حرف O |  |
-| 58 | `en/name-o.mp3` | oh | اسم حرف O | اسم الحرف بس |
-| 59 | `en/sound-o.mp3` | oh. oh. | صوت حرف O | الصوت الصوتي مرتين |
+| 57 | `en/letter-o.mp3` | O. O for Orange. | حرف O | الحرف + الكلمة |
+| 58 | `en/name-o.mp3` | O. | اسم حرف O | الحرف الكبير + نقطة (W: Double you.) |
+| 59 | `en/sound-o.mp3` | O says oh. O says oh. | صوت حرف O | صيغة X says … |
 | 60 | `en/word-o.mp3` | Orange | كلمة O |  |
-| 61 | `en/letter-p.mp3` | P. P for Pizza. | حرف P |  |
-| 62 | `en/name-p.mp3` | pee | اسم حرف P | اسم الحرف بس |
-| 63 | `en/sound-p.mp3` | puh. puh. | صوت حرف P | الصوت الصوتي مرتين |
+| 61 | `en/letter-p.mp3` | P. P for Pizza. | حرف P | الحرف + الكلمة |
+| 62 | `en/name-p.mp3` | P. | اسم حرف P | الحرف الكبير + نقطة (W: Double you.) |
+| 63 | `en/sound-p.mp3` | P says puh. P says puh. | صوت حرف P | صيغة X says … |
 | 64 | `en/word-p.mp3` | Pizza | كلمة P |  |
-| 65 | `en/letter-q.mp3` | Q. Q for Queen. | حرف Q |  |
-| 66 | `en/name-q.mp3` | kyoo | اسم حرف Q | اسم الحرف بس |
-| 67 | `en/sound-q.mp3` | kwuh. kwuh. | صوت حرف Q | الصوت الصوتي مرتين |
+| 65 | `en/letter-q.mp3` | Q. Q for Queen. | حرف Q | الحرف + الكلمة |
+| 66 | `en/name-q.mp3` | Q. | اسم حرف Q | الحرف الكبير + نقطة (W: Double you.) |
+| 67 | `en/sound-q.mp3` | Q says kwuh. Q says kwuh. | صوت حرف Q | صيغة X says … |
 | 68 | `en/word-q.mp3` | Queen | كلمة Q |  |
-| 69 | `en/letter-r.mp3` | R. R for Rabbit. | حرف R |  |
-| 70 | `en/name-r.mp3` | ar | اسم حرف R | اسم الحرف بس |
-| 71 | `en/sound-r.mp3` | rrr. rrr. | صوت حرف R | الصوت الصوتي مرتين |
+| 69 | `en/letter-r.mp3` | R. R for Rabbit. | حرف R | الحرف + الكلمة |
+| 70 | `en/name-r.mp3` | R. | اسم حرف R | الحرف الكبير + نقطة (W: Double you.) |
+| 71 | `en/sound-r.mp3` | R says rrr. R says rrr. | صوت حرف R | صيغة X says … |
 | 72 | `en/word-r.mp3` | Rabbit | كلمة R |  |
-| 73 | `en/letter-s.mp3` | S. S for Sun. | حرف S |  |
-| 74 | `en/name-s.mp3` | ess | اسم حرف S | اسم الحرف بس |
-| 75 | `en/sound-s.mp3` | sss. sss. | صوت حرف S | الصوت الصوتي مرتين |
+| 73 | `en/letter-s.mp3` | S. S for Sun. | حرف S | الحرف + الكلمة |
+| 74 | `en/name-s.mp3` | S. | اسم حرف S | الحرف الكبير + نقطة (W: Double you.) |
+| 75 | `en/sound-s.mp3` | S says sss. S says sss. | صوت حرف S | صيغة X says … |
 | 76 | `en/word-s.mp3` | Sun | كلمة S |  |
-| 77 | `en/letter-t.mp3` | T. T for Tree. | حرف T |  |
-| 78 | `en/name-t.mp3` | tee | اسم حرف T | اسم الحرف بس |
-| 79 | `en/sound-t.mp3` | tuh. tuh. | صوت حرف T | الصوت الصوتي مرتين |
+| 77 | `en/letter-t.mp3` | T. T for Tree. | حرف T | الحرف + الكلمة |
+| 78 | `en/name-t.mp3` | T. | اسم حرف T | الحرف الكبير + نقطة (W: Double you.) |
+| 79 | `en/sound-t.mp3` | T says tuh. T says tuh. | صوت حرف T | صيغة X says … |
 | 80 | `en/word-t.mp3` | Tree | كلمة T |  |
-| 81 | `en/letter-u.mp3` | U. U for Umbrella. | حرف U |  |
-| 82 | `en/name-u.mp3` | you | اسم حرف U | اسم الحرف بس |
-| 83 | `en/sound-u.mp3` | uh. uh. | صوت حرف U | الصوت الصوتي مرتين |
+| 81 | `en/letter-u.mp3` | U. U for Umbrella. | حرف U | الحرف + الكلمة |
+| 82 | `en/name-u.mp3` | U. | اسم حرف U | الحرف الكبير + نقطة (W: Double you.) |
+| 83 | `en/sound-u.mp3` | U says uh. U says uh. | صوت حرف U | صيغة X says … |
 | 84 | `en/word-u.mp3` | Umbrella | كلمة U |  |
-| 85 | `en/letter-v.mp3` | V. V for Van. | حرف V |  |
-| 86 | `en/name-v.mp3` | vee | اسم حرف V | اسم الحرف بس |
-| 87 | `en/sound-v.mp3` | vvv. vvv. | صوت حرف V | الصوت الصوتي مرتين |
+| 85 | `en/letter-v.mp3` | V. V for Van. | حرف V | الحرف + الكلمة |
+| 86 | `en/name-v.mp3` | V. | اسم حرف V | الحرف الكبير + نقطة (W: Double you.) |
+| 87 | `en/sound-v.mp3` | V says vvv. V says vvv. | صوت حرف V | صيغة X says … |
 | 88 | `en/word-v.mp3` | Van | كلمة V |  |
-| 89 | `en/letter-w.mp3` | W. W for Watermelon. | حرف W |  |
-| 90 | `en/name-w.mp3` | double you | اسم حرف W | اسم الحرف بس |
-| 91 | `en/sound-w.mp3` | wuh. wuh. | صوت حرف W | الصوت الصوتي مرتين |
+| 89 | `en/letter-w.mp3` | W. W for Watermelon. | حرف W | الحرف + الكلمة |
+| 90 | `en/name-w.mp3` | Double you. | اسم حرف W | الحرف الكبير + نقطة (W: Double you.) |
+| 91 | `en/sound-w.mp3` | W says wuh. W says wuh. | صوت حرف W | صيغة X says … |
 | 92 | `en/word-w.mp3` | Watermelon | كلمة W |  |
-| 93 | `en/letter-x.mp3` | X. X for Box. | حرف X |  |
-| 94 | `en/name-x.mp3` | ex | اسم حرف X | اسم الحرف بس |
-| 95 | `en/sound-x.mp3` | ks. ks. | صوت حرف X | الصوت الصوتي مرتين |
+| 93 | `en/letter-x.mp3` | X. X for Box. | حرف X | الحرف + الكلمة |
+| 94 | `en/name-x.mp3` | X. | اسم حرف X | الحرف الكبير + نقطة (W: Double you.) |
+| 95 | `en/sound-x.mp3` | X says ks. X says ks. | صوت حرف X | صيغة X says … |
 | 96 | `en/word-x.mp3` | Box | كلمة X |  |
-| 97 | `en/letter-y.mp3` | Y. Y for Yo-yo. | حرف Y |  |
-| 98 | `en/name-y.mp3` | why | اسم حرف Y | اسم الحرف بس |
-| 99 | `en/sound-y.mp3` | yuh. yuh. | صوت حرف Y | الصوت الصوتي مرتين |
+| 97 | `en/letter-y.mp3` | Y. Y for Yo-yo. | حرف Y | الحرف + الكلمة |
+| 98 | `en/name-y.mp3` | Y. | اسم حرف Y | الحرف الكبير + نقطة (W: Double you.) |
+| 99 | `en/sound-y.mp3` | Y says yuh. Y says yuh. | صوت حرف Y | صيغة X says … |
 | 100 | `en/word-y.mp3` | Yo-yo | كلمة Y |  |
-| 101 | `en/letter-z.mp3` | Z. Z for Zebra. | حرف Z |  |
-| 102 | `en/name-z.mp3` | zee | اسم حرف Z | اسم الحرف بس |
-| 103 | `en/sound-z.mp3` | zzz. zzz. | صوت حرف Z | الصوت الصوتي مرتين |
+| 101 | `en/letter-z.mp3` | Z. Z for Zebra. | حرف Z | الحرف + الكلمة |
+| 102 | `en/name-z.mp3` | Z. | اسم حرف Z | الحرف الكبير + نقطة (W: Double you.) |
+| 103 | `en/sound-z.mp3` | Z says zzz. Z says zzz. | صوت حرف Z | صيغة X says … |
 | 104 | `en/word-z.mp3` | Zebra | كلمة Z |  |
 | 105 | `en/num-01.mp3` | One | رقم 1 |  |
 | 106 | `en/num-02.mp3` | Two | رقم 2 |  |

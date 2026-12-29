@@ -25,7 +25,20 @@ function voice() {
   return voiceEl;
 }
 
+let seqToken = 0;
+
+function cancelSpeech() {
+  if (typeof window === 'undefined' || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 export function stopVoice() {
+  seqToken += 1;
+  cancelSpeech();
   const el = voice();
   if (!el) return;
   try {
@@ -36,10 +49,9 @@ export function stopVoice() {
   }
 }
 
-let seqToken = 0;
-
 export function playFile(src) {
   if (!src) return;
+  cancelSpeech();
   const el = voice();
   if (!el) return;
   seqToken += 1;
@@ -91,6 +103,7 @@ export function playAfterCurrent(src) {
 export function playSequence(sources) {
   const list = (sources || []).filter(Boolean);
   if (!list.length) return;
+  cancelSpeech();
   const el = voice();
   if (!el) return;
   seqToken += 1;

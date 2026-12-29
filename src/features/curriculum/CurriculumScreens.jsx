@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { ACTIVITIES, ANIMALS, COLORS, LETTERS, LEVELS, MADD, NUMBERS, arabicNumber } from '@/data/curriculum';
-import { LETTER_GAMES, MADD_GAMES, NUMBER_GAMES } from '@/config/constants';
+import { LETTER_GAMES, MADD_GAMES, NUMBER_GAMES, letterTint } from '@/config/constants';
 import { useClip } from '@/lib/audio';
 import { useLang } from '@/lib/i18n';
 import { BackButton, ScreenShell, SpeakerButton } from '@/components/ui';
@@ -36,10 +36,8 @@ function GameButtons({ list, onPlay }) {
   );
 }
 
-export function LettersScreen({ onPick, onBack, letters = LETTERS, levels = LEVELS }) {
+export function LettersScreen({ onPick, onBack, letters = LETTERS }) {
   const { t } = useLang();
-  const tint = { 'letters-1': 'bg-bubble', 'letters-2': 'bg-aqua', 'letters-3': 'bg-leaf', 'letters-4': 'bg-grape', 'letters-5': 'bg-sun' };
-  const levelOf = (id) => levels.find((l) => l.kind === 'letters' && l.letters.includes(id));
 
   return (
     <ScreenShell>
@@ -51,21 +49,20 @@ export function LettersScreen({ onPick, onBack, letters = LETTERS, levels = LEVE
         <BackButton onClick={onBack} />
       </div>
 
-      <div className="grid grid-cols-4 gap-2">
-        {letters.map((letter) => {
-          const level = levelOf(letter.id);
-          return (
-            <button
-              key={letter.id}
-              type="button"
-              onClick={() => onPick(letter.id)}
-              className={`tile ${tint[level.id] || 'bg-sun'} min-h-[5.4rem]`}
-            >
-              <span className="tile-art py-2 text-[1.9rem] font-black text-white">{letter.l}</span>
-              <span className="tile-band py-1 text-[0.58rem]">{letter.name}</span>
-            </button>
-          );
-        })}
+      <div className="grid grid-cols-4 gap-2.5">
+        {letters.map((letter, i) => (
+          <button
+            key={letter.id}
+            type="button"
+            onClick={() => onPick(letter.id)}
+            className="letter-tile"
+            style={{ backgroundColor: letterTint(i) }}
+          >
+            <span className="letter-tile-art">{letter.l}</span>
+            <span className="letter-tile-emoji">{letter.emoji}</span>
+            <span className="letter-tile-name">{letter.name}</span>
+          </button>
+        ))}
       </div>
     </ScreenShell>
   );
@@ -198,7 +195,7 @@ export function LetterScreen({ letterId, onPlay, onBack, onStep }) {
   );
 }
 
-export function NumberScreen({ n, onPlay, onBack }) {
+export function NumberScreen({ n, onPlay, onBack, onStep }) {
   const item = NUMBERS[n];
   const clip = useClip(item.audio);
   const emoji = ['🍎', '⭐', '🐟', '🌹', '🍌', '🚗', '🐝', '🎈'][n % 8];
@@ -245,7 +242,30 @@ export function NumberScreen({ n, onPlay, onBack }) {
       </div>
 
       <p className="mb-3 text-base font-black text-ink/55">العب بالرقم ده</p>
+            <div className="mt-5 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={item.n <= 0}
+              onClick={() => onStep && onStep(item.n - 1)}
+              className="brutal-btn-sm bg-white px-4 py-2 text-lg font-black disabled:opacity-30"
+            >
+              → اللي قبله
+            </button>
+            <span className="pill bg-white text-xs font-black" dir="ltr">
+              {arabicNumber(item.n)} / {arabicNumber(NUMBERS.length - 1)}
+            </span>
+            <button
+              type="button"
+              disabled={item.n >= NUMBERS.length - 1}
+              onClick={() => onStep && onStep(item.n + 1)}
+              className="brutal-btn-sm bg-white px-4 py-2 text-lg font-black disabled:opacity-30"
+            >
+              اللي بعده ←
+            </button>
+      </div>
       <GameButtons list={NUMBER_GAMES} onPlay={(game) => onPlay(game, item.n)} />
+
+
     </ScreenShell>
   );
 }

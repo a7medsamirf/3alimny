@@ -255,11 +255,11 @@ export function stripDiacritics(word) {
 }
 
 export function levelItems(level) {
-  if (level.kind === 'letters') return level.letters.map((id) => LETTERS[id - 1]);
-  if (level.kind === 'enLetters') return level.letters.map((id) => EN_LETTERS[id - 1]);
-  if (level.kind === 'numbers') return level.numbers.map((n) => NUMBERS[n]);
-  if (level.kind === 'enNumbers') return level.numbers.map((n) => EN_NUMBERS[n - 1]);
-  return level.madd.map((id) => MADD[id - 1]);
+  if (level.kind === 'letters') return level.letters.map((id) => LETTERS[id - 1]).filter(Boolean);
+  if (level.kind === 'enLetters') return level.letters.map((id) => EN_LETTERS[id - 1]).filter(Boolean);
+  if (level.kind === 'numbers') return level.numbers.map((n) => NUMBERS[n]).filter(Boolean);
+  if (level.kind === 'enNumbers') return level.numbers.map((n) => EN_NUMBERS[n - 1]).filter(Boolean);
+  return level.madd.map((id) => MADD[id - 1]).filter(Boolean);
 }
 
 /* مجمّع البدائل اللي الألعاب بتجيب منه الاختيارات الغلط:
@@ -272,9 +272,9 @@ export function numberPool(level) {
   return level && level.kind === 'enNumbers' ? EN_NUMBERS : NUMBERS;
 }
 
-/* كلمات التهجية: عربي للعربي وإنجليزي للإنجليزي */
+/* كلمات التهجية الإنجليزية؛ العربي بيرجع null وبياخد قائمته من games2 */
 export function spellPool(level) {
-  return level && level.kind === 'enLetters' ? EN_SPELL : SPELL;
+  return level && level.kind === 'enLetters' ? EN_SPELL : null;
 }
 
 export function spellAlphabet(level) {

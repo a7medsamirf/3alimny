@@ -93,6 +93,8 @@ export function useProgress(screen) {
 
   const resetProgress = useCallback(() => {
     setProgress(emptyProgress());
+    setStickerQueue([]);
+    setNewSticker(null);
   }, []);
 
   const dismissSticker = useCallback(() => {

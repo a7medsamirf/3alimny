@@ -5,9 +5,10 @@
    الرسم كله SVG مولّد هنا (مسارات وأشكال) — مفيش صور خارجية. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { COLORS } from '@/data/curriculum';
+import { COLORS, arabicNumber } from '@/data/curriculum';
 import { clipUrl, playAfterCurrent, playFile, playPraise, playWrong, useClip } from '@/lib/audio';
 import { ActivityShell, BackButton, Celebration, ScreenShell, SectionTitle, Toast } from '@/components/ui';
+import { useSafeTimeout } from '@/hooks/useSafeTimeout';
 
 const INK = '#14224A';
 const PAPER = '#FFFFFF';
@@ -212,6 +213,7 @@ export function ColorTrainActivity({ onStar, onComplete, onBack }) {
   const [wrong, setWrong] = useState(null);
   const [good, setGood] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
   const first = useRef(true);
 
   useEffect(() => {
@@ -230,7 +232,7 @@ export function ColorTrainActivity({ onStar, onComplete, onBack }) {
       setFlash(true);
       onStar();
       playAfterCurrent(clipUrl(color.audio));
-      setTimeout(() => {
+      later(() => {
         setFlash(false);
         setGood(null);
         if (round + 1 >= TOTAL) {
@@ -243,7 +245,7 @@ export function ColorTrainActivity({ onStar, onComplete, onBack }) {
     } else {
       playWrong();
       setWrong(color.key);
-      setTimeout(() => setWrong(null), 500);
+      later(() => setWrong(null), 500);
     }
   };
 
@@ -302,6 +304,7 @@ export function ColorCardsActivity({ onStar, onComplete, onBack }) {
   const [matched, setMatched] = useState([]);
   const [lock, setLock] = useState(false);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const pairs = 4;
   const done = matched.length / 2;
@@ -320,13 +323,13 @@ export function ColorCardsActivity({ onStar, onComplete, onBack }) {
       setFlash(true);
       onStar();
       playAfterCurrent(clipUrl(a.color.audio));
-      setTimeout(() => setFlash(false), 700);
+      later(() => setFlash(false), 700);
       if (nextMatched.length === cards.length) {
-        setTimeout(() => onComplete(), 900);
+        later(() => onComplete(), 900);
       }
     } else {
       setLock(true);
-      setTimeout(() => {
+      later(() => {
         setFlipped([]);
         setLock(false);
       }, 850);
@@ -704,7 +707,7 @@ export function ColoringScreen({ onBack }) {
       {party ? (
         <Celebration
           title={`لوّنت ${page.name}`}
-          subtitle={`${paintedCount} من ${page.regions.length} مساحة`}
+          subtitle={`${arabicNumber(paintedCount)} من ${arabicNumber(page.regions.length)} مساحة`}
           emoji={page.emoji}
           stars={3}
           nextLabel="صفحة تانية"

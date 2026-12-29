@@ -4,7 +4,7 @@
    بتتفتح من شاشة الأهل، والاسم اختياري — لو مفيش اسم بتكتب «بطل علّمني». */
 
 import { useState } from 'react';
-import { arabicNumber } from '@/data/curriculum';
+import { LETTERS, NUMBERS, arabicNumber } from '@/data/curriculum';
 import { BackButton, NumText, ScreenShell } from '@/components/ui';
 import { daysText, streakDays, totalDays } from '@/features/rewards/daily';
 import { STICKERS } from '@/features/rewards/stickers';
@@ -106,8 +106,8 @@ export function CertificateScreen({ progress, levels = [], onBack, onName }) {
 
           <div className="mt-3 grid grid-cols-3 gap-2">
             <Stat emoji="⭐" value={arabicNumber(progress.stars)} label="نجمة" color="bg-sun" />
-            <Stat emoji="🔤" value={`${arabicNumber(lettersDone)}/${arabicNumber(28)}`} label="حرف" color="bg-bubble" />
-            <Stat emoji="🔢" value={`${arabicNumber(numbersDone)}/${arabicNumber(21)}`} label="رقم" color="bg-aqua" />
+            <Stat emoji="🔤" value={`${arabicNumber(lettersDone)}/${arabicNumber(LETTERS.length)}`} label="حرف" color="bg-bubble" />
+            <Stat emoji="🔢" value={`${arabicNumber(numbersDone)}/${arabicNumber(NUMBERS.length)}`} label="رقم" color="bg-aqua" />
             <Stat emoji="🏁" value={`${arabicNumber(doneLevels)}/${arabicNumber(levels.length)}`} label="مستوى" color="bg-leaf" />
             <Stat emoji="🏅" value={`${arabicNumber(stickers)}/${arabicNumber(STICKERS.length)}`} label="ستيكر" color="bg-grape" />
             <Stat emoji="🎯" value={arabicNumber(Object.keys(progress.plays || {}).length)} label="لعبة" color="bg-tangerine" />

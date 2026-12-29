@@ -75,7 +75,7 @@ export default function Landing() {
         <section className="mb-10">
           <div className="mb-5 flex items-end justify-between">
             <h2 className="section-title">ليه {BRAND.ar}؟</h2>
-            <span className="section-sub">٤ أسباب</span>
+            <span className="section-sub">٥ أسباب</span>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {FEATURES.map((f) => (

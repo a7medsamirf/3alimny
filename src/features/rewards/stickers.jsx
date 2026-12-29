@@ -6,15 +6,15 @@
 
 import { useEffect } from 'react';
 import { clipUrl, playCelebrate, playFile, playPraise } from '@/lib/audio';
-import { GAMES_TOTAL, arabicNumber } from '@/data/curriculum';
+import { GAMES_TOTAL, LEVELS, arabicNumber } from '@/data/curriculum';
 import { streakDays } from '@/features/rewards/daily';
 import { BackButton, NumText, ScreenShell } from '@/components/ui';
 
 const TAP = 'ui/tap';
 const tapSound = () => playFile(clipUrl(TAP));
 
-export const LEVELS_TOTAL = 9;
-const LETTER_LEVELS = ['letters-1', 'letters-2', 'letters-3', 'letters-4', 'letters-5'];
+export const LEVELS_TOTAL = LEVELS.length;
+const LETTER_LEVELS = LEVELS.filter((l) => l.kind === 'letters').map((l) => l.id);
 
 const playedList = (p) => Object.keys(p.plays || {}).filter((k) => (Number(p.plays[k]) || 0) > 0);
 const totalPlays = (p) => playedList(p).reduce((sum, k) => sum + (Number(p.plays[k]) || 0), 0);

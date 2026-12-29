@@ -133,8 +133,7 @@ export function useInstallUi() {
   };
   const runInstall = async () => {
     const result = await install.promptInstall();
-    if (result !== 'declined') setOpen(false);
-    if (result === 'unavailable') setOpen(true);
+    if (result === 'accepted' || result === 'error') setOpen(false);
     return result;
   };
 

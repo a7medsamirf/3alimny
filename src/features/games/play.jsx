@@ -178,7 +178,6 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
     if (!solved) return undefined;
     setFlash(true);
     try {
-      playPraise();
       onStar();
     } catch (e) {
       /* أي مشكلة في الصوت أو النجمة ماتوقفش التقدم */
@@ -338,7 +337,6 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
                         zIndex: 20,
                         position: 'relative',
                         boxShadow: '0 10px 0 rgba(20,34,74,0.25)',
-                        pointerEvents: 'none',
                       }
                     : undefined
                 }

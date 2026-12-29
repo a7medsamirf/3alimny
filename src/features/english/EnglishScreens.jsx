@@ -5,9 +5,20 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ACTIVITIES, arabicNumber } from '@/data/curriculum';
-import { EN_LETTERS, EN_LETTER_GAMES, EN_NUMBER_GAMES, EN_NUMBERS, EN_WORD_GROUPS, EN_WORDS, enLetterTint } from '@/data/english';
-import { playFile } from '@/lib/audio';
+import {
+  EN_LETTERS,
+  EN_LETTER_GAMES,
+  EN_NUMBER_GAMES,
+  EN_NUMBERS,
+  EN_WORD_GROUPS,
+  EN_WORDS,
+  enLetterSpeech,
+  enNameSpeech,
+  enSoundSpeech,
+} from '@/data/english';
+import { playFile, playSequence, stopVoice } from '@/lib/audio';
 import { BackButton, ScreenShell, SectionTitle } from '@/components/ui';
+import { letterTint } from '@/config/constants';
 import { Mascot } from '@/components/Mascot';
 import { PathTile } from '@/features/home/HomeScreen';
 import { TraceBoard } from '@/features/games/activities';
@@ -62,15 +73,51 @@ function loadAudioSet() {
 function speakText(text) {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
   try {
+    stopVoice();
     const u = new window.SpeechSynthesisUtterance(text || '');
     u.lang = 'en-US';
     u.rate = 0.82;
     u.pitch = 1.05;
-    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   } catch (e) {
     /* الصوت ما ينفعش يكسر الشاشة */
   }
+}
+
+/* تعليمات الواجهة المصرية: نفس فكرة الأصوات — ملف لو متسجل، ونطق الجهاز لو لسه.
+   المسارات جاهزة في المانيفست (en/ui/…). */
+export function useEnVoice(name, text) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    loadAudioSet().then((set) => {
+      if (alive) setReady(set.has(`/audio/${name}.mp3`));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [name]);
+
+  const say = useCallback(async () => {
+    const set = await loadAudioSet();
+    if (set.has(`/audio/${name}.mp3`)) {
+      playFile(`/audio/${name}.mp3`);
+      return;
+    }
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    try {
+      stopVoice();
+      const u = new window.SpeechSynthesisUtterance(text || '');
+      u.lang = 'ar-EG';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      /* الصوت ما ينفعش يكسر الشاشة */
+    }
+  }, [name, text]);
+
+  return { say, ready };
 }
 
 export function useEnSpeaker(name, text) {
@@ -86,16 +133,32 @@ export function useEnSpeaker(name, text) {
     };
   }, [name]);
 
-  const speak = useCallback(() => {
-    if (ready) playFile(`/audio/${name}.mp3`);
-    else speakText(text);
-  }, [ready, name, text]);
+  const speak = useCallback(async () => {
+    const set = await loadAudioSet();
+    if (set.has(`/audio/${name}.mp3`)) {
+      playFile(`/audio/${name}.mp3`);
+      return;
+    }
+    speakText(text);
+  }, [name, text]);
 
   return { speak, ready };
 }
 
 export function EnSpeakerButton({ name, text, label = 'اسمع الصوت', tone = 'bg-sun', big = false }) {
   const { speak, ready } = useEnSpeaker(name, text);
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    loadAudioSet().then(() => {
+      if (alive) setChecked(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   return (
     <button
       type="button"
@@ -106,7 +169,7 @@ export function EnSpeakerButton({ name, text, label = 'اسمع الصوت', ton
     >
       <span aria-hidden="true">🔊</span>
       <span>{label}</span>
-      {ready ? null : <span className="text-[0.6rem] font-bold opacity-60">تجريبي</span>}
+      {!checked || ready ? null : <span className="text-[0.6rem] font-bold opacity-60">تجريبي</span>}
     </button>
   );
 }
@@ -156,8 +219,8 @@ function HeardBar({ count, total = EN_LETTERS.length }) {
 
 export function EnglishScreen({ onLetters, onNumbers, onWords, onBack, heardCount = 0 }) {
   const tiles = [
-    { key: 'letters', color: 'bg-bubble', art: 'Aa', title: 'الحروف', sub: `${arabicNumber(EN_LETTERS.length)} حرف`, tag: 'A-Z' },
-    { key: 'numbers', color: 'bg-aqua', art: '1', title: 'الأرقام', sub: `${arabicNumber(EN_NUMBERS.length)} رقم`, tag: '1-20' },
+    { key: 'letters', color: 'bg-bubble', art: 'Aa', title: 'الحروف', sub: `${arabicNumber(EN_LETTERS.length)} حرف`, tag: <span dir="ltr">A-Z</span> },
+    { key: 'numbers', color: 'bg-aqua', art: '1', title: 'الأرقام', sub: `${arabicNumber(EN_NUMBERS.length)} رقم`, tag: <span dir="ltr">1-20</span> },
     { key: 'words', color: 'bg-leaf', art: '🍎', title: 'كلمات أولى', sub: '٤ مجموعات', tag: 'كلمات' },
   ];
   const go = { letters: onLetters, numbers: onNumbers, words: onWords };
@@ -190,7 +253,7 @@ export function EnglishScreen({ onLetters, onNumbers, onWords, onBack, heardCoun
         {tiles.map((tile) => (
           <PathTile key={tile.key} {...tile} onClick={go[tile.key]} />
         ))}
-        <PathTile color="bg-tangerine" art="🎮" title="ألعاب إنجليزي" sub="نفس ألعاب العربي" tag="العب" onClick={onLetters} />
+        <PathTile color="bg-tangerine" art="🎮" title="ألعاب إنجليزي" sub="افتح أي حرف والعب" tag="العب" onClick={onLetters} />
       </div>
     </ScreenShell>
   );
@@ -199,12 +262,20 @@ export function EnglishScreen({ onLetters, onNumbers, onWords, onBack, heardCoun
 /* --------------------------------------------------------------- الحروف */
 
 export function EnLettersScreen({ onPick, onBack, heard = {}, onHear }) {
+  const intro = useEnVoice('en/ui/tap-letter', 'دوس على أي حرف تسمع صوته');
+
+  useEffect(() => {
+    const timer = setTimeout(intro.say, 700);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <ScreenShell>
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <h2 className="section-title">الحروف الإنجليزية</h2>
-          <p className="section-sub">{arabicNumber(EN_LETTERS.length)} حرف من A لـ Z</p>
+          <p className="section-sub">{arabicNumber(EN_LETTERS.length)} حرف إنجليزي بترتيب الأبجدية</p>
         </div>
         <BackButton onClick={onBack} />
       </div>
@@ -215,8 +286,8 @@ export function EnLettersScreen({ onPick, onBack, heard = {}, onHear }) {
         <Mascot mood="happy" line="دوس على أي حرف تسمع صوته وتشوف صورته" />
       </div>
 
-      <div className="grid grid-cols-4 gap-2" dir="ltr">
-        {EN_LETTERS.map((item) => (
+      <div className="grid grid-cols-4 gap-2.5" dir="ltr">
+        {EN_LETTERS.map((item, i) => (
           <button
             key={item.id}
             type="button"
@@ -224,20 +295,17 @@ export function EnLettersScreen({ onPick, onBack, heard = {}, onHear }) {
               if (onHear) onHear(item.id);
               onPick(item.id);
             }}
-            className={`tile ${enLetterTint(item.id)} min-h-[5.6rem]`}
+            className="letter-tile"
+            style={{ backgroundColor: letterTint(i) }}
           >
             {heard[item.id] ? (
-              <span className="pill absolute right-1 top-1 border-2 bg-white px-1 py-0 text-[0.55rem]">⭐</span>
+              <span className="absolute right-1.5 top-1.5 text-[0.7rem] leading-none">⭐</span>
             ) : null}
-            <span className="tile-art py-2 text-[1.9rem] font-black text-white">
+            <span className="letter-tile-art">
               {item.upper}
               {item.lower}
             </span>
-            <span className="tile-band py-1 text-[0.58rem]">
-              <span className="block leading-tight">
-                {item.emoji} {item.word}
-              </span>
-            </span>
+            <span className="letter-tile-emoji">{item.emoji}</span>
           </button>
         ))}
       </div>
@@ -249,25 +317,41 @@ export function EnLettersScreen({ onPick, onBack, heard = {}, onHear }) {
 
 export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, heard = {}, onHear }) {
   const item = EN_LETTERS[letterId - 1] || EN_LETTERS[0];
-  const tint = enLetterTint(item.id);
+  const tintHex = letterTint(item.id - 1);
   const [resetKey, setResetKey] = useState(0);
   const [flash, setFlash] = useState(false);
-  const { speak } = useEnSpeaker(item.audio, `${item.upper} for ${item.word}`);
+  const praise = useEnVoice('en/ui/good', 'برافو! صح كده');
+  const { speak } = useEnSpeaker(item.audio, enLetterSpeech(item));
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      speak();
+    let alive = true;
+    const timer = setTimeout(async () => {
+      if (!alive) return;
       if (onHear) onHear(item.id);
+      const set = await loadAudioSet();
+      if (!alive) return;
+      const letterSrc = `/audio/${item.audio}.mp3`;
+      const traceSrc = '/audio/en/ui/trace.mp3';
+      if (set.has(letterSrc) && set.has(traceSrc)) {
+        playSequence([letterSrc, traceSrc]);
+      } else {
+        speak();
+      }
     }, 380);
-    return () => clearTimeout(timer);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      stopVoice();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id]);
 
   const traced = useCallback(() => {
+    praise.say();
     setFlash(true);
     if (onStar) onStar();
     setTimeout(() => setFlash(false), 1200);
-  }, [onStar]);
+  }, [onStar, praise.say]);
 
   return (
     <ScreenShell>
@@ -283,7 +367,7 @@ export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, heard
 
       {/* كارت الحرف: فوق ملوّن والحرف أبيض كبير، وتحت أبيض فيه الكلمة والصوت */}
       <div className="brutal overflow-hidden bg-white p-0">
-        <div className={`${tint} flex items-center justify-between gap-2 px-4 py-4`}>
+        <div className="flex items-center justify-between gap-2 px-4 py-4" style={{ backgroundColor: tintHex }}>
           <span className="text-[4.6rem] font-black leading-none text-white">
             {item.upper}
             <span className="text-[3.6rem]">{item.lower}</span>
@@ -303,13 +387,13 @@ export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, heard
       </div>
 
       <div className="mt-2.5 grid grid-cols-3 gap-2">
-        <EnSpeakerButton name={item.soundAudio} text={`${item.sound}, ${item.sound}`} label="صوته" tone="bg-sun" />
-        <EnSpeakerButton name={item.nameAudio} text={item.name} label="اسمه" tone="bg-grape" />
+        <EnSpeakerButton name={item.soundAudio} text={enSoundSpeech(item)} label="صوته" tone="bg-sun" />
+        <EnSpeakerButton name={item.nameAudio} text={enNameSpeech(item)} label="اسمه" tone="bg-grape" />
         <EnSpeakerButton name={item.wordAudio} text={item.word} label="الكلمة" tone="bg-leaf" />
       </div>
 
       <div className="mt-2.5">
-        <EnSpeakerButton name={item.audio} text={`${item.upper}. ${item.upper} for ${item.word}.`} label="اسمع الصوت كله" tone="bg-aqua" big />
+        <EnSpeakerButton name={item.audio} text={enLetterSpeech(item)} label="اسمع الصوت كله" tone="bg-aqua" big />
       </div>
 
       <SectionTitle title="اكتب الحرف" sub="ارسم بصباعك فوق الحرف" />
@@ -320,10 +404,6 @@ export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, heard
         </button>
         {flash ? <span className="pill bg-leaf text-white">برافو! ⭐</span> : null}
       </div>
-
-      <SectionTitle title="العب بالحرف" sub="توصيل · مطابقة · ترتيب" />
-      <EnGameButtons list={EN_LETTER_GAMES} onPlay={(game) => onPlay(game, item.id - 1)} />
-
       <div className="mt-4 flex items-center justify-between gap-3">
         <button
           type="button"
@@ -342,6 +422,10 @@ export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, heard
           اللي بعده →
         </button>
       </div>
+      <SectionTitle title="العب بالحرف" sub="توصيل · مطابقة · ترتيب" />
+      <EnGameButtons list={EN_LETTER_GAMES} onPlay={(game) => onPlay(game, item.id - 1)} />
+
+
     </ScreenShell>
   );
 }
@@ -378,14 +462,17 @@ export function EnNumbersScreen({ onPick, onBack }) {
 
 const COUNT_EMOJIS_EN = ['🍎', '⭐', '🐟', '🎈', '🍌', '🚗', '🐝', '🌹'];
 
-export function EnNumberScreen({ n, onPlay, onBack }) {
+export function EnNumberScreen({ n, onStep, onPlay, onBack }) {
   const item = EN_NUMBERS[n - 1] || EN_NUMBERS[0];
   const emoji = COUNT_EMOJIS_EN[(item.n - 1) % COUNT_EMOJIS_EN.length];
   const { speak } = useEnSpeaker(item.audio, item.word);
 
   useEffect(() => {
     const timer = setTimeout(speak, 380);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      stopVoice();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.n]);
 
@@ -422,6 +509,28 @@ export function EnNumberScreen({ n, onPlay, onBack }) {
 
       <SectionTitle title="العب بالرقم" sub="عدّ · وصّل · اكتب" />
       <EnGameButtons list={EN_NUMBER_GAMES} onPlay={(game) => onPlay(game, item.n)} />
+
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          disabled={item.n <= 1}
+          onClick={() => onStep && onStep(item.n - 1)}
+          className="brutal-btn-sm bg-white px-4 py-2 text-lg font-black disabled:opacity-30"
+        >
+          → اللي قبله
+        </button>
+        <span className="pill bg-white text-xs font-black" dir="ltr">
+          {item.n} / {EN_NUMBERS.length}
+        </span>
+        <button
+          type="button"
+          disabled={item.n >= EN_NUMBERS.length}
+          onClick={() => onStep && onStep(item.n + 1)}
+          className="brutal-btn-sm bg-white px-4 py-2 text-lg font-black disabled:opacity-30"
+        >
+          اللي بعده ←
+        </button>
+      </div>
     </ScreenShell>
   );
 }

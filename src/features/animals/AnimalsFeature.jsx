@@ -5,8 +5,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { ANIMALS, BABY_PAIRS } from '@/data/curriculum';
-import { clipUrl, playFile, playWrong, useClip } from '@/lib/audio';
+import { clipUrl, playAfterCurrent, playFile, playWrong, useClip } from '@/lib/audio';
 import { ActivityShell, BackButton, ScreenShell, Toast } from '@/components/ui';
+import { useSafeTimeout } from '@/hooks/useSafeTimeout';
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -156,14 +157,15 @@ export function WildFarmActivity({ onStar, onComplete, onBack }) {
   const [data, setData] = useState(makeSort);
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const answer = (where) => {
     if (flash) return;
     if (where === data.animal.home) {
       setFlash(true);
       onStar();
-      playFile(clipUrl(data.animal.audio));
-      setTimeout(() => {
+      playAfterCurrent(clipUrl(data.animal.audio));
+      later(() => {
         setFlash(false);
         if (round + 1 >= TOTAL) onComplete();
         else {
@@ -174,7 +176,7 @@ export function WildFarmActivity({ onStar, onComplete, onBack }) {
     } else {
       playWrong();
       setWrong(where);
-      setTimeout(() => setWrong(null), 500);
+      later(() => setWrong(null), 500);
     }
   };
 
@@ -182,7 +184,9 @@ export function WildFarmActivity({ onStar, onComplete, onBack }) {
     <ActivityShell title="البرية والمزرعة" emoji="🌍" step={round + 1} total={TOTAL} onBack={onBack}>
       <p className="mb-3 text-center text-base font-black text-ink/65">الحيوان ده منين؟</p>
       <div className="brutal mb-4 flex flex-col items-center bg-white py-4">
-        <span className="text-[4.5rem] leading-none">{data.animal.emoji}</span>
+        <span className="flex h-[4.5rem] items-center justify-center text-[4.5rem] leading-none">
+          {data.animal.slug === 'donkey' ? <DonkeyArt size={76} /> : data.animal.emoji}
+        </span>
         <span className="mt-1 text-xl font-black">{data.animal.name}</span>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -225,6 +229,7 @@ export function BabyMatchActivity({ onStar, onComplete, onBack }) {
   const [matched, setMatched] = useState([]);
   const [lock, setLock] = useState(false);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const done = matched.length / 2;
 
@@ -242,11 +247,11 @@ export function BabyMatchActivity({ onStar, onComplete, onBack }) {
       setFlipped([]);
       setFlash(true);
       onStar();
-      setTimeout(() => setFlash(false), 700);
-      if (nextMatched.length === board.cards.length) setTimeout(() => onComplete(), 900);
+      later(() => setFlash(false), 700);
+      if (nextMatched.length === board.cards.length) later(() => onComplete(), 900);
     } else {
       setLock(true);
-      setTimeout(() => {
+      later(() => {
         setFlipped([]);
         setLock(false);
       }, 850);
@@ -305,6 +310,7 @@ export function AnimalSoundActivity({ onStar, onComplete, onBack }) {
   const [data, setData] = useState(makeListen);
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const playSound = () => playFile(clipUrl(data.target.sound));
 
@@ -318,8 +324,8 @@ export function AnimalSoundActivity({ onStar, onComplete, onBack }) {
     if (animal.slug === data.target.slug) {
       setFlash(true);
       onStar();
-      playFile(clipUrl(animal.audio));
-      setTimeout(() => {
+      playAfterCurrent(clipUrl(animal.audio));
+      later(() => {
         setFlash(false);
         if (round + 1 >= TOTAL) onComplete();
         else {
@@ -330,7 +336,7 @@ export function AnimalSoundActivity({ onStar, onComplete, onBack }) {
     } else {
       playWrong();
       setWrong(animal.slug);
-      setTimeout(() => setWrong(null), 500);
+      later(() => setWrong(null), 500);
     }
   };
 

@@ -1,7 +1,15 @@
 /* بيولّد manifest الأصوات من src/data/english.js — نفس الملفات اللي الكود بيدوّر عليها.
    الاستخدام: node scripts/en-audio-manifest.mjs > /downloads/audio-manifest.md */
 import { writeFileSync } from 'node:fs';
-import { EN_LETTERS, EN_NUMBERS, EN_WORDS, EN_WORD_GROUPS } from '../src/data/english.js';
+import {
+  EN_LETTERS,
+  EN_NUMBERS,
+  EN_WORDS,
+  EN_WORD_GROUPS,
+  enLetterSpeech,
+  enNameSpeech,
+  enSoundSpeech,
+} from '../src/data/english.js';
 
 const rows = [];
 function add(path, text, where, note = '') {
@@ -9,9 +17,9 @@ function add(path, text, where, note = '') {
 }
 
 for (const L of EN_LETTERS) {
-  add(L.audio, `${L.upper}. ${L.upper} for ${L.word}.`, `حرف ${L.upper}`);
-  add(L.nameAudio, L.name, `اسم حرف ${L.upper}`, 'اسم الحرف بس');
-  add(L.soundAudio, `${L.sound}. ${L.sound}.`, `صوت حرف ${L.upper}`, 'الصوت الصوتي مرتين');
+  add(L.audio, enLetterSpeech(L), `حرف ${L.upper}`, 'الحرف + الكلمة');
+  add(L.nameAudio, enNameSpeech(L), `اسم حرف ${L.upper}`, 'الحرف الكبير + نقطة (W: Double you.)');
+  add(L.soundAudio, enSoundSpeech(L), `صوت حرف ${L.upper}`, 'صيغة X says …');
   add(L.wordAudio, L.word, `كلمة ${L.upper}`);
 }
 

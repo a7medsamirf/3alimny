@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clipUrl, playFile, playPraise, playWrong } from '@/lib/audio';
 import { ActivityShell, Toast } from '@/components/ui';
 import { ANIMALS, COLORS, LETTERS, NUMBERS } from '@/data/curriculum';
+import { useSafeTimeout } from '@/hooks/useSafeTimeout';
 
 const TAP = 'ui/tap';
 
@@ -219,6 +220,7 @@ export function QuizActivity({ onStar, onComplete, onBack }) {
   const [wrongKeys, setWrongKeys] = useState([]);
   const [triedWrong, setTriedWrong] = useState(false);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const q = questions[index];
   const last = index + 1 >= questions.length;
@@ -240,9 +242,9 @@ export function QuizActivity({ onStar, onComplete, onBack }) {
     playFile(clipUrl(TAP));
     if (option.right) {
       setFlash(true);
-      playPraise();
       if (!triedWrong) onStar();
-      const t = setTimeout(() => {
+      else playPraise();
+      later(() => {
         setFlash(false);
         setWrongKeys([]);
         setTriedWrong(false);

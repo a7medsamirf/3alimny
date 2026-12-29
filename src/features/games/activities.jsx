@@ -18,6 +18,7 @@ import {
 } from '@/data/curriculum';
 import { ActivityShell, SpeakerButton, Toast } from '@/components/ui';
 import { clipUrl, playAfterCurrent, playFile, playWrong } from '@/lib/audio';
+import { useSafeTimeout } from '@/hooks/useSafeTimeout';
 
 function chunk(list, size) {
   const out = [];
@@ -84,12 +85,14 @@ export function TraceBoard({ letter, onDone, resetKey }) {
     bctx.textAlign = 'center';
     bctx.textBaseline = 'middle';
     const gy = size / 2 + size * 0.04;
-    bctx.fillStyle = '#efe9d6';
+    /* الحرف الدليلي لازم يبان عشان الطفل يرسم فوقه: رمادي دافي واضح مش بيج فاتح */
+    bctx.fillStyle = '#b9ae95';
     bctx.fillText(letter.l, size / 2, gy);
     guideRef.current = { font: glyphFont, x: size / 2, y: gy };
-    bctx.lineWidth = Math.max(4, size * 0.014);
-    bctx.strokeStyle = '#a89a76';
+    bctx.lineWidth = Math.max(4, size * 0.018);
+    bctx.strokeStyle = '#5d5340';
     bctx.lineJoin = 'round';
+    bctx.setLineDash([]);
     bctx.strokeText(letter.l, size / 2, gy);
     bctx.restore();
 
@@ -297,12 +300,13 @@ export function TraceActivity({ level, onStar, onComplete, onBack }) {
   const [index, setIndex] = useState(0);
   const [flash, setFlash] = useState(false);
   const [resetKey, setResetKey] = useState(0);
+  const later = useSafeTimeout();
   const letter = items[index];
 
   const handleDone = useCallback(() => {
     onStar();
     setFlash(true);
-    setTimeout(() => {
+    later(() => {
       setFlash(false);
       if (index + 1 >= items.length) {
         onComplete();
@@ -311,11 +315,11 @@ export function TraceActivity({ level, onStar, onComplete, onBack }) {
         setResetKey((k) => k + 1);
       }
     }, 1000);
-  }, [index, items.length, onStar, onComplete]);
+  }, [index, items.length, onStar, onComplete, later]);
 
   return (
     <ActivityShell
-      title={`تتبّع حرف ${letter.name}`}
+      title={`تتبّع حرف ${letter.latin ? letter.upper : letter.name}`}
       emoji="✍️"
       step={index + 1}
       total={items.length}
@@ -338,6 +342,7 @@ export function MatchActivity({ level, onStar, onComplete, onBack }) {
   const [matched, setMatched] = useState([]);
   const [wrongKey, setWrongKey] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const current = boards[boardIndex] || [];
   const pictures = useMemo(() => shuffle(current), [current]);
@@ -354,9 +359,9 @@ export function MatchActivity({ level, onStar, onComplete, onBack }) {
       setPicked(null);
       setFlash(true);
       onStar();
-      setTimeout(() => setFlash(false), 700);
+      later(() => setFlash(false), 700);
       if (next.length === current.length) {
-        setTimeout(() => {
+        later(() => {
           if (boardIndex + 1 >= boards.length) {
             onComplete();
           } else {
@@ -368,7 +373,7 @@ export function MatchActivity({ level, onStar, onComplete, onBack }) {
     } else {
       playWrong();
       setWrongKey(letter.id);
-      setTimeout(() => setWrongKey(null), 450);
+      later(() => setWrongKey(null), 450);
     }
   };
 
@@ -434,6 +439,7 @@ export function MemoryActivity({ level, onStar, onComplete, onBack }) {
   const [flipped, setFlipped] = useState([]);
   const [lock, setLock] = useState(false);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const current = boards[boardIndex] || [];
   const cards = useMemo(
@@ -466,9 +472,9 @@ export function MemoryActivity({ level, onStar, onComplete, onBack }) {
       setFlipped([]);
       setFlash(true);
       onStar();
-      setTimeout(() => setFlash(false), 700);
+      later(() => setFlash(false), 700);
       if (done.length === cards.length) {
-        setTimeout(() => {
+        later(() => {
           if (boardIndex + 1 >= boards.length) {
             onComplete();
           } else {
@@ -478,7 +484,7 @@ export function MemoryActivity({ level, onStar, onComplete, onBack }) {
       }
     } else {
       setLock(true);
-      setTimeout(() => {
+      later(() => {
         setFlipped([]);
         setLock(false);
       }, 850);
@@ -544,13 +550,14 @@ export function OddActivity({ level, onStar, onComplete, onBack }) {
   const [question, setQuestion] = useState(buildOdd);
   const [wrongKey, setWrongKey] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const tap = (item) => {
     if (flash) return;
     if (item.odd) {
       setFlash(true);
       onStar();
-      setTimeout(() => {
+      later(() => {
         setFlash(false);
         if (round >= TOTAL) {
           onComplete();
@@ -562,7 +569,7 @@ export function OddActivity({ level, onStar, onComplete, onBack }) {
     } else {
       playWrong();
       setWrongKey(item.key);
-      setTimeout(() => setWrongKey(null), 450);
+      later(() => setWrongKey(null), 450);
     }
   };
 
@@ -593,14 +600,19 @@ export function OddActivity({ level, onStar, onComplete, onBack }) {
 /* -------------------------------------------------- 5) رتّب الكلمة */
 
 export function WordOrderActivity({ level, onStar, onComplete, onBack }) {
+  const isEn = level && level.kind === 'enLetters';
   const items = useMemo(() => levelItems(level), [level]);
   const [index, setIndex] = useState(0);
   const [filled, setFilled] = useState([]);
   const [tiles, setTiles] = useState([]);
   const [wrongId, setWrongId] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
   const letter = items[index];
-  const target = useMemo(() => stripDiacritics(letter.word).split(''), [letter.word]);
+  const target = useMemo(
+    () => (isEn ? letter.word.replace(/\s+/g, '').toUpperCase().split('') : stripDiacritics(letter.word).split('')),
+    [isEn, letter.word]
+  );
 
   useEffect(() => {
     setFilled([]);
@@ -617,7 +629,7 @@ export function WordOrderActivity({ level, onStar, onComplete, onBack }) {
       if (nextFilled.length === target.length) {
         setFlash(true);
         onStar();
-        setTimeout(() => {
+        later(() => {
           setFlash(false);
           if (index + 1 >= items.length) {
             onComplete();
@@ -629,7 +641,7 @@ export function WordOrderActivity({ level, onStar, onComplete, onBack }) {
     } else {
       playWrong();
       setWrongId(tile.id);
-      setTimeout(() => setWrongId(null), 450);
+      later(() => setWrongId(null), 450);
     }
   };
 
@@ -646,7 +658,7 @@ export function WordOrderActivity({ level, onStar, onComplete, onBack }) {
         <span className="text-3xl font-black">{letter.word}</span>
       </div>
 
-      <div className="mb-5 flex flex-row-reverse flex-wrap justify-center gap-2" dir="ltr">
+      <div className={`mb-5 flex flex-wrap justify-center gap-2 ${isEn ? 'flex-row' : 'flex-row-reverse'}`} dir="ltr">
         {target.map((ch, i) => (
           <span
             key={`slot-${i}`}
@@ -701,6 +713,7 @@ export function ListenActivity({ level, onStar, onComplete, onBack }) {
   const [question, setQuestion] = useState(() => buildListen(families));
   const [wrongKeys, setWrongKeys] = useState([]);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const playClip = useCallback(() => {
     playFile(clipUrl(question.target.audio));
@@ -716,7 +729,7 @@ export function ListenActivity({ level, onStar, onComplete, onBack }) {
     if (choice.key === question.target.letter) {
       setFlash(true);
       onStar();
-      setTimeout(() => {
+      later(() => {
         setFlash(false);
         setWrongKeys([]);
         if (round >= TOTAL) {
@@ -778,6 +791,7 @@ export function ColorActivity({ level, onStar, onComplete, onBack }) {
   const [color, setColor] = useState(PALETTE[0]);
   const [fills, setFills] = useState({});
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
   const family = families[familyIndex];
 
   useEffect(() => {
@@ -790,9 +804,9 @@ export function ColorActivity({ level, onStar, onComplete, onBack }) {
     setFills(next);
     onStar();
     setFlash(true);
-    setTimeout(() => setFlash(false), 600);
+    later(() => setFlash(false), 600);
     if (Object.keys(next).length === family.forms.length) {
-      setTimeout(() => {
+      later(() => {
         if (familyIndex + 1 >= families.length) {
           onComplete();
         } else {
@@ -851,13 +865,19 @@ export function ColorActivity({ level, onStar, onComplete, onBack }) {
 /* --------------------------------------------------- 8) عدّ باللمس */
 
 export function TapCountActivity({ level, onStar, onComplete, onBack }) {
+  const isEn = level && level.kind === 'enNumbers';
+  const fmt = (n) => (isEn ? String(n) : arabicNumber(n));
   const TOTAL = 6;
-  const pool = useMemo(() => level.numbers.filter((n) => n > 0), [level]);
+  const pool = useMemo(() => {
+    const filtered = (level.numbers || []).filter((n) => n > 0);
+    return filtered.length ? filtered : [1, 2, 3, 4, 5];
+  }, [level]);
   const [round, setRound] = useState(1);
   const [target, setTarget] = useState(() => pickOne(pool));
   const [tapped, setTapped] = useState([]);
   const [emoji, setEmoji] = useState(() => pickOne(['🍎', '⭐', '🐟', '🌹', '🍌', '🐝', '🎈']));
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const total = Math.max(1, Math.min(10, target));
 
@@ -868,8 +888,9 @@ export function TapCountActivity({ level, onStar, onComplete, onBack }) {
     if (next.length === total) {
       setFlash(true);
       onStar();
-      playAfterCurrent(clipUrl(`num-${String(total).padStart(2, '0')}`));
-      setTimeout(() => {
+      const numPrefix = isEn ? 'en/num' : 'num';
+      playAfterCurrent(clipUrl(`${numPrefix}-${String(total).padStart(2, '0')}`));
+      later(() => {
         setFlash(false);
         setTapped([]);
         if (round >= TOTAL) {
@@ -889,7 +910,7 @@ export function TapCountActivity({ level, onStar, onComplete, onBack }) {
 
       <div className="brutal mb-4 flex items-center justify-between bg-white p-4">
         <span className="text-lg font-black">عدّيت</span>
-        <span className="text-4xl font-black">{arabicNumber(tapped.length)}</span>
+        <span className="text-4xl font-black">{fmt(tapped.length)}</span>
       </div>
 
       <div className="brutal flex flex-wrap items-center justify-center gap-3 bg-cream p-4">
@@ -910,7 +931,7 @@ export function TapCountActivity({ level, onStar, onComplete, onBack }) {
         })}
       </div>
 
-      <Toast kind={flash ? 'good' : null} text={`${arabicNumber(total)} — برافو! ⭐`} />
+      <Toast kind={flash ? 'good' : null} text={`${fmt(total)} — برافو! ⭐`} />
     </ActivityShell>
   );
 }
@@ -928,6 +949,7 @@ export function DotsActivity({ level, onStar, onComplete, onBack }) {
   const [tappedCount, setTappedCount] = useState(0);
   const [wrongIndex, setWrongIndex] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const puzzle = DOT_SHAPES[puzzleIndex];
   const numbers = useMemo(() => {
@@ -945,7 +967,7 @@ export function DotsActivity({ level, onStar, onComplete, onBack }) {
       if (next === numbers.length) {
         setFlash(true);
         onStar();
-        setTimeout(() => {
+        later(() => {
           setFlash(false);
           if (puzzleIndex + 1 >= DOT_SHAPES.length) {
             onComplete();
@@ -958,7 +980,7 @@ export function DotsActivity({ level, onStar, onComplete, onBack }) {
     } else {
       playWrong();
       setWrongIndex(i);
-      setTimeout(() => setWrongIndex(null), 450);
+      later(() => setWrongIndex(null), 450);
     }
   };
 
@@ -1054,6 +1076,7 @@ export function OrderActivity({ level, onStar, onComplete, onBack }) {
   const [pool, setPool] = useState(() => shuffle(current));
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   useEffect(() => {
     setPicked([]);
@@ -1072,7 +1095,7 @@ export function OrderActivity({ level, onStar, onComplete, onBack }) {
       if (done.length === current.length) {
         setFlash(true);
         onStar();
-        setTimeout(() => {
+        later(() => {
           setFlash(false);
           if (round + 1 >= rounds.length) onComplete();
           else setRound(round + 1);
@@ -1081,7 +1104,7 @@ export function OrderActivity({ level, onStar, onComplete, onBack }) {
     } else {
       playWrong();
       setWrong(keyOf(it));
-      setTimeout(() => setWrong(null), 550);
+      later(() => setWrong(null), 550);
     }
   };
 
@@ -1148,13 +1171,14 @@ export function FindActivity({ level, onStar, onComplete, onBack }) {
   const [found, setFound] = useState([]);
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const tap = (cell) => {
     if (flash) return;
     if (!cell.hit) {
       playWrong();
       setWrong(cell.key);
-      setTimeout(() => setWrong(null), 550);
+      later(() => setWrong(null), 550);
       return;
     }
     if (found.includes(cell.key)) return;
@@ -1163,7 +1187,7 @@ export function FindActivity({ level, onStar, onComplete, onBack }) {
     if (next.length === 4) {
       setFlash(true);
       onStar();
-      setTimeout(() => {
+      later(() => {
         setFlash(false);
         if (round + 1 >= TOTAL) {
           onComplete();
@@ -1212,7 +1236,8 @@ export function FindActivity({ level, onStar, onComplete, onBack }) {
 /* ------------------------------------------------ 12) الحرف الأول */
 
 function makeFirstRound(items, pool = LETTERS) {
-  const target = pickOne(items);
+  const eligible = items.filter((x) => !x.latin || (x.word && x.word.toUpperCase().startsWith(x.l.toUpperCase())));
+  const target = pickOne(eligible.length ? eligible : items);
   const distractors = shuffle(pool.filter((x) => x.l !== target.l)).slice(0, 3);
   const choices = shuffle([
     { key: target.l, label: target.l, right: true },
@@ -1228,18 +1253,19 @@ export function FirstLetterActivity({ level, onStar, onComplete, onBack }) {
   const [q, setQ] = useState(() => makeFirstRound(items, letterPool(level)));
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const tap = (choice) => {
     if (flash) return;
     if (!choice.right) {
       playWrong();
       setWrong(choice.key);
-      setTimeout(() => setWrong(null), 550);
+      later(() => setWrong(null), 550);
       return;
     }
     setFlash(true);
     onStar();
-    setTimeout(() => {
+    later(() => {
       setFlash(false);
       if (round + 1 >= TOTAL) onComplete();
       else {
@@ -1278,19 +1304,23 @@ export function FirstLetterActivity({ level, onStar, onComplete, onBack }) {
 
 /* ---------------------------------------- 13) وصّل الرقم بالمجموعة */
 
-function makeCountRound(items) {
+function makeCountRound(items, pool = NUMBERS) {
   const target = pickOne(items);
-  const others = shuffle(numberPool(level).filter((x) => x.n !== target.n)).slice(0, 3);
+  const others = shuffle(pool.filter((x) => x.n !== target.n)).slice(0, 3);
   return { target, options: shuffle([target, ...others]) };
 }
 
 export function CountMatchActivity({ level, onStar, onComplete, onBack }) {
+  const isEn = level && level.kind === 'enNumbers';
+  const fmt = (n) => (isEn ? String(n) : arabicNumber(n));
+  const pool = useMemo(() => numberPool(level), [level]);
   const items = useMemo(() => levelItems(level), [level]);
   const TOTAL = 4;
   const [round, setRound] = useState(0);
-  const [q, setQ] = useState(() => makeCountRound(items));
+  const [q, setQ] = useState(() => makeCountRound(items, pool));
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
   const emoji = useMemo(() => pickOne(COUNT_EMOJIS), [q]);
 
   const tap = (option) => {
@@ -1298,17 +1328,17 @@ export function CountMatchActivity({ level, onStar, onComplete, onBack }) {
     if (option.n !== q.target.n) {
       playWrong();
       setWrong(option.n);
-      setTimeout(() => setWrong(null), 550);
+      later(() => setWrong(null), 550);
       return;
     }
     setFlash(true);
     onStar();
-    setTimeout(() => {
+    later(() => {
       setFlash(false);
       if (round + 1 >= TOTAL) onComplete();
       else {
         setRound(round + 1);
-        setQ(makeCountRound(items));
+        setQ(makeCountRound(items, pool));
       }
     }, 900);
   };
@@ -1316,9 +1346,9 @@ export function CountMatchActivity({ level, onStar, onComplete, onBack }) {
   return (
     <ActivityShell title="وصّل الرقم بالمجموعة" emoji="🧮" step={round + 1} total={TOTAL} onBack={onBack}>
       <div className="brutal mb-4 flex items-center justify-center gap-4 bg-aqua p-4">
-        <span className="text-6xl font-black leading-none">{arabicNumber(q.target.n)}</span>
+        <span className="text-6xl font-black leading-none">{fmt(q.target.n)}</span>
         <span className="text-lg font-black">
-          دوس على المجموعة اللي فيها {arabicNumber(q.target.n)}
+          دوس على المجموعة اللي فيها {fmt(q.target.n)}
         </span>
       </div>
 

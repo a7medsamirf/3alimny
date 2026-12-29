@@ -149,6 +149,23 @@ export const EN_WORD_GROUPS = ['colors', 'animals', 'body', 'fruits'];
 /* ألوان مجموعات الحروف: خمس مجموعات زي الترتيب الإنجليزي */
 export const EN_LETTER_TINTS = ['bg-bubble', 'bg-aqua', 'bg-leaf', 'bg-grape', 'bg-tangerine'];
 
+/* نص النطق: اسم الحرف لوحده («A.») وW استثناء («Double you.»)،
+   وصوت الحرف بصيغة «A says ah.» لأن «ah. ah.» لوحدها مش بتتنطق صح. */
+export function enNameSpeech(letter) {
+  if (!letter) return '';
+  return letter.upper === 'W' ? 'Double you.' : `${letter.upper}.`;
+}
+
+export function enSoundSpeech(letter) {
+  if (!letter) return '';
+  return `${letter.upper} says ${letter.sound}. ${letter.upper} says ${letter.sound}.`;
+}
+
+export function enLetterSpeech(letter) {
+  if (!letter) return '';
+  return `${letter.upper}. ${letter.upper} for ${letter.word}.`;
+}
+
 export function enLetterTint(id) {
   return EN_LETTER_TINTS[Math.min(EN_LETTER_TINTS.length - 1, Math.floor((id - 1) / 6))];
 }

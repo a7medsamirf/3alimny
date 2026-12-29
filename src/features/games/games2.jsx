@@ -7,6 +7,7 @@ import { LETTERS, NUMBERS, arabicNumber, letterPool, levelItems, pickOne, shuffl
 import { ActivityShell, Toast } from '@/components/ui';
 import { playWrong } from '@/lib/audio';
 import { TraceBoard } from '@/features/games/activities';
+import { useSafeTimeout } from '@/hooks/useSafeTimeout';
 
 /* ------------------------------------------------------------ helpers */
 
@@ -15,12 +16,13 @@ function useQuiz(total, make, onStar, onComplete) {
   const [data, setData] = useState(make);
   const [flash, setFlash] = useState(false);
   const [wrong, setWrong] = useState(null);
+  const later = useSafeTimeout();
 
   const good = () => {
     if (flash) return;
     setFlash(true);
     onStar();
-    setTimeout(() => {
+    later(() => {
       setFlash(false);
       if (round + 1 >= total) {
         onComplete();
@@ -35,7 +37,7 @@ function useQuiz(total, make, onStar, onComplete) {
     if (flash) return;
     playWrong();
     setWrong(key);
-    setTimeout(() => setWrong(null), 500);
+    later(() => setWrong(null), 500);
   };
 
   return { round, data, flash, wrong, good, bad };
@@ -81,31 +83,35 @@ const SPELL = [
   { w: 'دب', emoji: '🐻' },
 ];
 
-function makeSpell(words = SPELL, alphabet = 'بتلمنكسرحجدفص') {
+function makeSpell(words = SPELL, alphabet = 'بتلمنكسرحجدفص', isEn = false) {
   const item = pickOne(words);
-  const letters = item.w.split('');
-  const pool = alphabet.split('').filter((c) => !letters.includes(c));
+  const rawWord = isEn ? item.w.toUpperCase() : item.w;
+  const letters = rawWord.split('');
+  const alpha = isEn ? alphabet.toUpperCase() : alphabet;
+  const pool = alpha.split('').filter((c) => !letters.includes(c));
   const tiles = shuffle([...letters, pickOne(pool)].map((c, i) => ({ key: `${c}-${i}`, c })));
   return { item, letters, tiles };
 }
 
 export function SpellActivity({ level, onStar, onComplete, onBack }) {
+  const isEn = level && level.kind === 'enLetters';
   const TOTAL = 4;
   const [round, setRound] = useState(0);
   const [pos, setPos] = useState(0);
-  const words = useMemo(() => spellPool(level), [level]);
+  const words = useMemo(() => spellPool(level) || SPELL, [level]);
   const alphabet = useMemo(() => spellAlphabet(level), [level]);
-  const [data, setData] = useState(() => makeSpell(spellPool(level), spellAlphabet(level)));
+  const [data, setData] = useState(() => makeSpell(spellPool(level) || SPELL, spellAlphabet(level), isEn));
   const [used, setUsed] = useState([]);
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const tap = (tile) => {
     if (flash || used.includes(tile.key)) return;
     if (tile.c !== data.letters[pos]) {
       playWrong();
       setWrong(tile.key);
-      setTimeout(() => setWrong(null), 450);
+      later(() => setWrong(null), 450);
       return;
     }
     const next = pos + 1;
@@ -114,7 +120,7 @@ export function SpellActivity({ level, onStar, onComplete, onBack }) {
     if (next < data.letters.length) return;
     setFlash(true);
     onStar();
-    setTimeout(() => {
+    later(() => {
       setFlash(false);
       if (round + 1 >= TOTAL) {
         onComplete();
@@ -123,7 +129,7 @@ export function SpellActivity({ level, onStar, onComplete, onBack }) {
       setRound(round + 1);
       setPos(0);
       setUsed([]);
-      setData(makeSpell(words, alphabet));
+      setData(makeSpell(words, alphabet, isEn));
     }, 820);
   };
 
@@ -131,7 +137,7 @@ export function SpellActivity({ level, onStar, onComplete, onBack }) {
     <ActivityShell title="هجّي الكلمة" emoji="🔤" step={round + 1} total={TOTAL} onBack={onBack}>
       <div className="brutal mb-4 bg-white p-4 text-center">
         <div className="text-6xl leading-none">{data.item.emoji}</div>
-        <div className="mt-3 flex items-center justify-center gap-2">
+        <div className="mt-3 flex items-center justify-center gap-2" dir={isEn ? 'ltr' : 'rtl'}>
           {data.letters.map((c, i) => (
             <span
               key={`slot-${i}`}
@@ -172,7 +178,8 @@ export function SpellActivity({ level, onStar, onComplete, onBack }) {
 /* ------------------------------------------------ 2) حرف وكلمة */
 
 function makeWordPic(items, pool = LETTERS) {
-  const target = pickOne(items);
+  const eligible = items.filter((x) => !x.latin || (x.word && x.word.toUpperCase().startsWith(x.l.toUpperCase())));
+  const target = pickOne(eligible.length ? eligible : items);
   const others = shuffle(pool.filter((x) => x.l !== target.l && x.word !== target.word)).slice(0, 2);
   const options = shuffle([
     { key: 'right', emoji: target.emoji, word: target.word, right: true },
@@ -261,7 +268,9 @@ function makeBalloons() {
   return { count, options: numOptions(count, 10) };
 }
 
-export function BalloonsActivity({ onStar, onComplete, onBack }) {
+export function BalloonsActivity({ level, onStar, onComplete, onBack }) {
+  const isEn = level && level.kind === 'enNumbers';
+  const fmt = (n) => (isEn ? String(n) : arabicNumber(n));
   const TOTAL = 4;
   const { round, data, flash, wrong, good, bad } = useQuiz(TOTAL, makeBalloons, onStar, onComplete);
 
@@ -285,7 +294,7 @@ export function BalloonsActivity({ onStar, onComplete, onBack }) {
             onClick={() => (opt.right ? good() : bad(opt.key))}
             className="py-5"
           >
-            {arabicNumber(opt.n)}
+            {fmt(opt.n)}
           </OptionCard>
         ))}
       </div>
@@ -581,13 +590,14 @@ export function FindColorActivity({ onStar, onComplete, onBack }) {
   const [found, setFound] = useState([]);
   const [wrong, setWrong] = useState(null);
   const [flash, setFlash] = useState(false);
+  const later = useSafeTimeout();
 
   const tap = (cell) => {
     if (flash) return;
     if (!cell.hit) {
       playWrong();
       setWrong(cell.key);
-      setTimeout(() => setWrong(null), 450);
+      later(() => setWrong(null), 450);
       return;
     }
     if (found.includes(cell.key)) return;
@@ -596,7 +606,7 @@ export function FindColorActivity({ onStar, onComplete, onBack }) {
     if (next.length === 4) {
       setFlash(true);
       onStar();
-      setTimeout(() => {
+      later(() => {
         setFlash(false);
         if (round + 1 >= TOTAL) {
           onComplete();
@@ -759,20 +769,28 @@ export function MissingActivity({ onStar, onComplete, onBack }) {
 /* ------------------------------------------------ 13) اكتب الرقم */
 
 export function NumTraceActivity({ level, onStar, onComplete, onBack }) {
+  const isEn = level && level.kind === 'enNumbers';
   const items = useMemo(() => {
     const pool = levelItems(level).filter((x) => x && typeof x.n === 'number');
     const list = pool.length ? pool : NUMBERS.slice(0, 6);
-    return list.slice(0, 3).map((x) => ({ n: x.n, word: x.word, l: arabicNumber(x.n), audio: x.audio }));
-  }, [level]);
+    return list.slice(0, 3).map((x) => ({
+      n: x.n,
+      word: x.word,
+      l: isEn ? String(x.n) : arabicNumber(x.n),
+      latin: isEn,
+      audio: x.audio,
+    }));
+  }, [level, isEn]);
   const [index, setIndex] = useState(0);
   const [flash, setFlash] = useState(false);
   const [resetKey, setResetKey] = useState(0);
+  const later = useSafeTimeout();
   const item = items[index];
 
   const handleDone = () => {
     onStar();
     setFlash(true);
-    setTimeout(() => {
+    later(() => {
       setFlash(false);
       if (index + 1 >= items.length) {
         onComplete();

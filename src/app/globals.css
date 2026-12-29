@@ -67,6 +67,23 @@ body {
   .tile-art {
     @apply flex flex-1 items-center justify-center py-3 text-[3rem] leading-none;
   }
+  /* كارت حرف: لون مصمت واحد، حرف أبيض فوق وإيموجي تحته، حواف مدورة كبيرة
+     وظل ناعم بدل الحد السميك والظل الحاد. مستقل عن .tile عشان مايغيّرش كروت الأقسام. */
+  .letter-tile {
+    @apply relative flex aspect-square select-none flex-col items-center justify-center overflow-hidden
+           rounded-[22px] px-1 py-2 text-center transition-transform duration-150
+           active:scale-[0.96];
+    box-shadow: 0 6px 14px rgba(20, 34, 74, 0.16);
+  }
+  .letter-tile-art {
+    @apply text-[1.75rem] font-black leading-none text-white;
+  }
+  .letter-tile-emoji {
+    @apply mt-1 text-[1.55rem] leading-none;
+  }
+  .letter-tile-name {
+    @apply mt-0.5 text-[0.58rem] font-black leading-none text-white/90;
+  }
   .section-title {
     @apply text-xl font-black leading-tight;
   }

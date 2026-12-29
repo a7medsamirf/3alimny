@@ -11,6 +11,13 @@ export const COLOR_GAMES = ['colortrain', 'colorcards'];
 export const MATH_GAMES = ['countmatch', 'balloons', 'moreless', 'add', 'seq'];
 export const QUICK_GAMES = ['spell', 'balloons', 'add', 'patterns', 'memory', 'trace'];
 
+/* بالِت كروت الحروف: ٧ ألوان بتلف على الحروف واحد ورا التاني (عربي وإنجليزي) */
+export const LETTER_PALETTE = ['#E8503F', '#F08A1E', '#12B5B0', '#3E6FC4', '#8B5CF6', '#EE6FA5', '#14A06F'];
+
+export function letterTint(index) {
+  return LETTER_PALETTE[index % LETTER_PALETTE.length];
+}
+
 export const NAV_ITEMS = [
   { key: 'home', emoji: '🏠' },
   { key: 'arabic', emoji: 'أ' },
