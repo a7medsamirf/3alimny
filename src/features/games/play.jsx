@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clipUrl, playFile, playPraise } from '@/lib/audio';
-import { ActivityShell, Toast } from '@/components/ui';
+import { ActivityShell, NumText, Toast } from '@/components/ui';
 
 const INK = '#14224A';
 const TAP = 'ui/tap';
@@ -115,13 +115,15 @@ const ROUNDS = [
   { cols: 3, rows: 2, scene: 3 },
 ];
 
+/* كل قطعة بتبدأ بعيدة عن مكانها — مفيش قطعة بتبدأ في مكانها الصح،
+   فالعدّاد بيبدأ من صفر والمستوى بيتحل بالشغل مش بالصدفة */
 function makeCells(cols, rows) {
   const total = cols * rows;
   const right = Array.from({ length: total }, (_, i) => i);
   let order = right;
-  for (let tries = 0; tries < 20; tries += 1) {
+  for (let tries = 0; tries < 60; tries += 1) {
     const shuffled = shuffle(right);
-    if (shuffled.some((v, i) => v !== i)) {
+    if (shuffled.every((v, i) => v !== i)) {
       order = shuffled;
       break;
     }
@@ -135,82 +137,106 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
   const scene = SCENES[cfg.scene];
   const total = cfg.cols * cfg.rows;
   const [order, setOrder] = useState(() => makeCells(cfg.cols, cfg.rows));
+  const [locked, setLocked] = useState([]); /* الخانات اللي قطعتهم في مكانها الصح */
   const [picked, setPicked] = useState(null);
+  const [shake, setShake] = useState(null);
+  const [pulse, setPulse] = useState(null);
   const [flash, setFlash] = useState(false);
   const [drag, setDrag] = useState(null); /* {cell, dx, dy} */
   const boardRef = useRef(null);
   const dragRef = useRef(null);
+  const advancedRef = useRef(-1);
 
   const pw = 200 / cfg.cols;
   const ph = 200 / cfg.rows;
 
-  const solved = order.every((v, i) => v === i);
+  /* الفوز محسوب من الحالة نفسها في كل رندر: كل الخانات مقفولة */
+  const solved = locked.length >= total;
 
-  /* لوحة جديدة لكل مستوى: بنعمل الترتيب الجديد في نفس اللحظة مع تغيير المستوى،
-     فمفيش لحظة بتظهر فيها الصورة محلولة قبل ما تتبرشم */
-  const goNextRound = (nextRound) => {
+  const newBoard = (nextRound) => {
     const next = ROUNDS[nextRound];
     setOrder(makeCells(next.cols, next.rows));
+    setLocked([]);
     setPicked(null);
     setDrag(null);
+    setShake(null);
+    setPulse(null);
     setRound(nextRound);
   };
 
+  /* التقدم للمستوى اللي بعده — مرة واحدة بس لكل مستوى */
+  const advance = () => {
+    if (advancedRef.current === round) return;
+    advancedRef.current = round;
+    setFlash(false);
+    if (round + 1 >= ROUNDS.length) onComplete();
+    else newBoard(round + 1);
+  };
+
+  /* الاحتفال + شبكة أمان: لو اللوحة محلولة ومحصلش تقدم، بنكمّل غصب عن أي حاجة */
   useEffect(() => {
-    if (!solved) return;
+    if (!solved) return undefined;
     setFlash(true);
-    playPraise();
-    onStar();
-    const timer = setTimeout(() => {
-      setFlash(false);
-      if (round + 1 >= ROUNDS.length) onComplete();
-      else goNextRound(round + 1);
-    }, 1100);
-    return () => clearTimeout(timer);
+    try {
+      playPraise();
+      onStar();
+    } catch (e) {
+      /* أي مشكلة في الصوت أو النجمة ماتوقفش التقدم */
+    }
+    const t = setTimeout(advance, 1100);
+    return () => clearTimeout(t);
   }, [solved]);
 
-  /* أمان: لو الصورة طلعت محلولة من أول لحظة لأي سبب، بنبرشمها تاني */
   useEffect(() => {
-    if (order.length && order.every((v, i) => v === i)) {
-      const t = setTimeout(() => setOrder(makeCells(cfg.cols, cfg.rows)), 60);
-      return () => clearTimeout(t);
-    }
-    return undefined;
-  }, []);
+    if (!solved) return undefined;
+    const guard = setTimeout(advance, 1700);
+    return () => clearTimeout(guard);
+  }, [solved, round]);
 
-  const swap = (a, b) => {
-    if (a === b) return;
-    setOrder((prev) => {
-      const next = prev.slice();
-      [next[a], next[b]] = [next[b], next[a]];
-      return next;
-    });
-    setPicked(null);
-  };
-
-  const tap = (i) => {
-    playFile(clipUrl(TAP));
-    if (picked === null) {
-      setPicked(i);
-      return;
-    }
-    if (picked === i) {
+  /* أي حاجة في الخانة دي صح؟ */
+  const place = (from, to) => {
+    if (from === to) return;
+    if (locked.includes(from) || locked.includes(to)) return;
+    const piece = order[from];
+    if (piece === to) {
+      /* صح: القطعة بتروح بيتها والخانة بتتقفل */
+      const other = order[to];
+      const next = order.slice();
+      next[to] = piece;
+      next[from] = other;
+      setOrder(next);
+      const nextLocked = locked.includes(to) ? locked : [...locked, to];
+      if (other === from && !nextLocked.includes(from)) nextLocked.push(from);
+      setLocked(nextLocked);
       setPicked(null);
+      setPulse(to);
+      setTimeout(() => setPulse(null), 520);
+      playFile(clipUrl('ui/ok'));
       return;
     }
-    swap(picked, i);
+    /* غلط: رجّة خفيفة وترجع مكانها، بصوت ناعم */
+    setPicked(null);
+    setShake(to);
+    setTimeout(() => setShake(null), 460);
+    playFile(clipUrl('feedback/hmm-soft'));
   };
 
-  /* السحب بالإصبع: بنمسك القطعة، بتتحرك مع الصباع، ولو سابها على قطعة تانية
-     بيتنقلوا — ولو سابها في النص أو بره اللوحة بترجع مكانها */
-  const cellUnder = (x, y) => {
-    const el = document.elementFromPoint(x, y);
-    const cellEl = el && el.closest ? el.closest('[data-cell]') : null;
-    return cellEl ? Number(cellEl.dataset.cell) : null;
+  /* الخانة اللي تحت الصباع — محسوبة من هندسة اللوحة (مش elementFromPoint،
+     لأن القطعة المسحوبة نفسها بتبقى تحت الصباع) */
+  const cellFromPoint = (x, y) => {
+    const board = boardRef.current;
+    if (!board) return null;
+    const rect = board.getBoundingClientRect();
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
+    const col = Math.floor(((x - rect.left) / rect.width) * cfg.cols);
+    const row = Math.floor(((y - rect.top) / rect.height) * cfg.rows);
+    if (col < 0 || col >= cfg.cols || row < 0 || row >= cfg.rows) return null;
+    /* اللوحة نفسها مرسومة من الشمال لليمين (زي الصورة المرجعية)، فالعمود = مكان القطعة */
+    return row * cfg.cols + col;
   };
 
   const onPointerDown = (event, cell) => {
-    if (flash) return;
+    if (flash || locked.includes(cell)) return;
     playFile(clipUrl(TAP));
     dragRef.current = { cell, x: event.clientX, y: event.clientY, moved: false, prevPicked: picked };
     setDrag({ cell, dx: 0, dy: 0 });
@@ -226,7 +252,7 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
     if (!info) return;
     const dx = event.clientX - info.x;
     const dy = event.clientY - info.y;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) info.moved = true;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) info.moved = true;
     setDrag({ cell: info.cell, dx, dy });
   };
 
@@ -236,16 +262,19 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
     setDrag(null);
     if (!info) return;
     if (!info.moved) {
-      /* دوسة عادية: أول دوسة بتختار، التانية بتأكد التبديل */
+      /* دوسة: أول دوسة بتختار، التانية بتحط */
       const prev = info.prevPicked;
       if (prev === null || prev === undefined) setPicked(info.cell);
       else if (prev === info.cell) setPicked(null);
-      else swap(prev, info.cell);
+      else place(prev, info.cell);
       return;
     }
-    const target = cellUnder(event.clientX, event.clientY);
-    if (target !== null && target !== info.cell) swap(info.cell, target);
-    else setPicked(null); /* رجعت مكانها */
+    const target = cellFromPoint(event.clientX, event.clientY);
+    if (target === null || target === info.cell) {
+      setPicked(null); /* رجعت مكانها */
+      return;
+    }
+    place(info.cell, target);
   };
 
   return (
@@ -257,14 +286,29 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
           </span>
           <span className="flex flex-col">
             <span className="text-sm font-black">{`${scene.name} — ${ar(total)} قطع`}</span>
-            <span className="text-[0.68rem] font-bold text-ink/50">اسحب القطعة لمكانها — أو دوس اتنين يتبدلوا</span>
+            <span className="text-[0.68rem] font-bold text-ink/50">اسحب القطعة لمكانها — أو دوس اتنين</span>
           </span>
         </div>
         <span className="pill bg-white">🧩</span>
       </div>
 
+      <div className="brutal mb-3 flex items-center justify-between gap-2 bg-cream px-3 py-2">
+        <span className="text-sm font-black">
+          <NumText text={`${ar(locked.length)} من ${ar(total)} في مكانهم`} />
+        </span>
+        <span className="flex items-center gap-1">
+          {Array.from({ length: total }).map((_, i) => (
+            <span
+              key={`d${i}`}
+              className={`h-2.5 w-2.5 rounded-full border-2 border-ink ${i < locked.length ? 'bg-leaf' : 'bg-white'}`}
+            />
+          ))}
+        </span>
+      </div>
+
       <div className="brutal relative mx-auto mb-4 aspect-square w-full max-w-[340px] overflow-hidden bg-white p-1.5" ref={boardRef}>
         <div
+          dir="ltr"
           className="relative grid h-full w-full touch-none gap-1"
           style={{ gridTemplateColumns: `repeat(${cfg.cols}, minmax(0,1fr))`, gridTemplateRows: `repeat(${cfg.rows}, minmax(0,1fr))` }}
         >
@@ -273,20 +317,20 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
             const py = Math.floor(piece / cfg.cols) * ph;
             const isPicked = picked === cell;
             const isDragging = drag && drag.cell === cell;
+            const isLocked = locked.includes(cell);
+            const isShaking = shake === cell;
+            const isPulsing = pulse === cell;
             return (
               <button
                 key={`c${cell}`}
                 type="button"
                 data-cell={cell}
                 data-piece={piece}
+                data-locked={isLocked ? '1' : '0'}
                 onPointerDown={(e) => onPointerDown(e, cell)}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
-                onClick={(e) => {
-                  /* لو السحب اشتغل، منعملش دوسة تانية */
-                  if (e.detail === 0) tap(cell);
-                }}
                 style={
                   isDragging
                     ? {
@@ -294,14 +338,20 @@ export function PuzzleActivity({ onStar, onComplete, onBack }) {
                         zIndex: 20,
                         position: 'relative',
                         boxShadow: '0 10px 0 rgba(20,34,74,0.25)',
+                        pointerEvents: 'none',
                       }
                     : undefined
                 }
                 className={`relative touch-none overflow-hidden rounded-md border-[3px] transition-transform ${
-                  isPicked ? 'border-sun ring-4 ring-sun' : 'border-ink'
-                } ${flash ? 'ring-4 ring-leaf' : ''}`}
+                  isLocked ? 'border-leaf ring-4 ring-leaf/40' : isPicked ? 'border-sun ring-4 ring-sun' : 'border-ink'
+                } ${flash ? 'ring-4 ring-leaf' : ''} ${isShaking ? 'animate-shake' : ''} ${isPulsing ? 'animate-pop' : ''}`}
               >
                 <Scene scene={scene} viewBox={`${px} ${py} ${pw} ${ph}`} />
+                {isLocked ? (
+                  <span className="absolute left-1 top-1 flex h-6 w-6 items-center justify-center rounded-full border-[3px] border-ink bg-leaf text-xs font-black text-white">
+                    ✓
+                  </span>
+                ) : null}
               </button>
             );
           })}
