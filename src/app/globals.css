@@ -27,6 +27,13 @@ body {
   background-color: #111a38;
 }
 
+/* على الموبايل التطبيق بياخد الشاشة كلها: مفيش إطار كحلي حواليه، حتى وقت السكرول الزايد */
+@media (max-width: 767px) {
+  body {
+    background-color: #fbf7ec;
+  }
+}
+
 @layer components {
   /* cards and buttons: Little Lab language — thick dark border, hard offset shadow, rounded */
   .brutal {

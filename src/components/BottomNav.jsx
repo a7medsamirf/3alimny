@@ -21,7 +21,7 @@ export function BottomNav({ screen, onGo }) {
             type="button"
             onClick={() => onGo(item.key)}
             aria-current={isActive(item.key) ? 'page' : undefined}
-            className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full border-[3px] border-ink px-0.5 py-1.5 text-[0.62rem] font-black leading-none transition-transform active:translate-y-[2px] ${
+            className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full border-[3px] border-ink px-0.5 py-1.5 text-[0.62rem] font-black leading-none transition-transform active:translate-y-[2px] ${
               isActive(item.key) ? 'bg-sun shadow-hardsm' : 'border-transparent bg-transparent'
             }`}
           >

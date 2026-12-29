@@ -60,7 +60,7 @@ export function BackButton({ onClick, label }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex shrink-0 items-center gap-1.5 rounded-full border-[3px] border-ink bg-white px-3 py-1.5 text-sm font-black shadow-hardsm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+      className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border-[3px] border-ink bg-white px-3.5 py-1.5 text-sm font-black shadow-hardsm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
       aria-label={text}
     >
       <span className="text-base leading-none">→</span>

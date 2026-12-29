@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ACTIVITIES, LEVELS, levelItems } from '@/data/curriculum';
-import { NAV_SCREENS } from '@/config/constants';
+
 import { getCurriculum } from '@/config/content';
 import { playPraise } from '@/lib/audio';
 import { DEFAULT_LANG, LangContext, dirOf, t as tr } from '@/lib/i18n';
@@ -173,16 +173,18 @@ export function KidsApp() {
     setScreen('done');
   };
 
-  const showNav = NAV_SCREENS.includes(screen);
-
   return (
     <LangContext.Provider value={strings}>
-      <main dir={strings.dir} className="min-h-screen bg-night bg-dots px-3 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-3 md:pb-6">
-        <div className="mx-auto w-full max-w-xl rounded-[26px] border-[3px] border-ink bg-cream p-3 shadow-hardlg">
-          <div className="no-print">
+      <main
+        dir={strings.dir}
+        className="flex min-h-screen min-h-[100dvh] flex-col bg-night bg-dots md:px-3 md:pb-6 md:pt-3"
+      >
+        {/* موبايل: التطبيق بياخد الشاشة كلها (كريمي لآخر بكسل). ديسكتوب: كارت في النص زي ما هو */}
+        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col bg-cream md:rounded-[26px] md:border-[3px] md:border-ink md:p-3 md:shadow-hardlg">
+          <div className="no-print sticky top-0 z-30 border-b-[3px] border-ink/10 bg-cream px-3 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] md:static md:border-0 md:px-0 md:pb-0 md:pt-0">
             <TopBar stars={progress.stars} onParents={() => setScreen('parents')} />
           </div>
-          <div className="mt-3">
+          <div className="mt-1 px-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:mt-3 md:px-0 md:pb-0">
             {screen === 'home' && (
               <HomeScreen
                 progress={progress}
@@ -458,7 +460,9 @@ export function KidsApp() {
             )}
           </div>
         </div>
-        <div className="no-print">{showNav ? <BottomNav screen={screen} onGo={setScreen} /> : null}</div>
+        <div className="no-print">
+          <BottomNav screen={screen} onGo={setScreen} />
+        </div>
         {newSticker && newSticker.sticker ? (
           <StickerPopup
             sticker={newSticker.sticker}
