@@ -5,7 +5,8 @@ export const dynamic = 'force-static';
 export default function manifest() {
   return {
     name: `${BRAND.ar} — ${BRAND.en}`,
-    short_name: BRAND.en,
+    /* اسم التطبيق على شاشة الموبايل بعد التثبيت، عربي مش الاسم اللاتيني */
+    short_name: BRAND.ar,
     description: BRAND.sub,
     lang: 'ar',
     dir: 'rtl',
