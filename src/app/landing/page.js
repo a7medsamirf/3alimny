@@ -1,5 +1,6 @@
 import { BRAND } from '@/config/brand';
 import { COLORS, GAMES_TOTAL, LETTERS, MADD, NUMBERS, arabicNumber } from '@/data/curriculum';
+import { InstallCta } from '@/components/InstallCta';
 
 export const metadata = {
   title: `${BRAND.ar} — ${BRAND.tagline}`,
@@ -58,6 +59,7 @@ export default function Landing() {
                   يلا نبدأ ▶
                 </a>
                 <span className="pill pill-lg bg-white text-base">مجاني · بدون إعلانات</span>
+                <InstallCta variant="big" />
               </div>
             </div>
             <div className="brutal rounded-2xl bg-white p-3">
@@ -121,9 +123,15 @@ export default function Landing() {
             <p className="mb-6 text-lg font-bold text-ink/75">
               بيفتح على طول من المتصفح، من غير ما تعمل حساب ومن غير إعلانات.
             </p>
-            <a href="/" className="brutal-btn inline-block rounded-full bg-white px-8 py-4 text-xl font-black">
-              افتح {BRAND.ar} ▶
-            </a>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a href="/" className="brutal-btn inline-block rounded-full bg-white px-8 py-4 text-xl font-black">
+                افتح {BRAND.ar} ▶
+              </a>
+              <InstallCta variant="big" />
+            </div>
+            <p className="mt-4 text-sm font-bold text-ink/60">
+              بتثبيت التطبيق على الشاشة الرئيسية بيفتح بضغطة واحدة، والأصوات شغالة من غير نت.
+            </p>
           </div>
         </section>
 

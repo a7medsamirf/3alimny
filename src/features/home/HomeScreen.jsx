@@ -85,6 +85,7 @@ export function HomeScreen({
   onQuick,
   onProgress,
   onStickers,
+  installSlot = null,
   levels = LEVELS,
 }) {
   const { t } = useLang();
@@ -152,6 +153,8 @@ export function HomeScreen({
           <span className="mr-auto shrink-0 text-base">{today.done ? '✓' : '◀'}</span>
         </button>
       ) : null}
+
+      {installSlot}
 
       <button
         type="button"

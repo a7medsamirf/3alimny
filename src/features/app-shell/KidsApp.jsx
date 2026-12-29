@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ACTIVITIES, LEVELS, levelItems } from '@/data/curriculum';
 import { NAV_SCREENS } from '@/config/constants';
 import { getCurriculum } from '@/config/content';
@@ -37,6 +37,7 @@ import { ColorCardScreen, ColoringScreen, ColorsScreen } from '@/features/colors
 import { AnimalCardScreen, AnimalsScreen } from '@/features/animals/AnimalsFeature';
 import { StickerAlbum, StickerPopup } from '@/features/rewards/stickers';
 import { CertificateScreen } from '@/features/rewards/certificate';
+import { InstallButton, InstallSheet, useInstallUi } from '@/components/InstallSheet';
 
 export function KidsApp() {
   const [lang, setLang] = useState(DEFAULT_LANG);
@@ -60,6 +61,11 @@ export function KidsApp() {
   const [sessionKey, setSessionKey] = useState(0);
   const [stickersBack, setStickersBack] = useState('home');
 
+  /* تثبيت التطبيق: منبثق مرة واحدة بعد ما الطفل يخلص أول حاجة، وزرار ثابت في الرئيسية */
+  const install = useInstallUi();
+  const [installArmed, setInstallArmed] = useState(false);
+  const [homeSeconds, setHomeSeconds] = useState(0);
+
   const {
     progress,
     today,
@@ -72,6 +78,35 @@ export function KidsApp() {
     resetProgress,
     dismissSticker,
   } = useProgress(screen);
+
+  useEffect(() => {
+    if (progress.stars > 0) setInstallArmed(true);
+  }, [progress.stars]);
+
+  useEffect(() => {
+    if (screen === 'miniDone' || screen === 'done') setInstallArmed(true);
+  }, [screen]);
+
+  useEffect(() => {
+    if (screen !== 'home') return undefined;
+    const timer = setInterval(() => setHomeSeconds((s) => s + 5), 5000);
+    return () => clearInterval(timer);
+  }, [screen]);
+
+  useEffect(() => {
+    if (
+      install.ready &&
+      install.canInstall &&
+      !install.dismissed &&
+      !install.shown &&
+      screen === 'home' &&
+      (installArmed || homeSeconds >= 60)
+    ) {
+      install.markShown();
+      install.openSheet();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [install.ready, install.canInstall, install.dismissed, install.shown, screen, installArmed, homeSeconds]);
 
   const level = LEVELS[levelIndex];
   const items = useMemo(() => (level ? levelItems(level) : []), [level]);
@@ -167,6 +202,11 @@ export function KidsApp() {
                 onArabic={() => setScreen('arabic')}
                 onEnglish={() => setScreen('english')}
                 levels={C.levels}
+                installSlot={
+                  install.canInstall ? (
+                    <InstallButton ios={install.ios} onClick={install.openSheet} />
+                  ) : null
+                }
               />
             )}
 
@@ -426,6 +466,13 @@ export function KidsApp() {
             onClose={dismissSticker}
           />
         ) : null}
+        <InstallSheet
+          open={install.open}
+          ios={install.ios}
+          mode={install.mode}
+          onInstall={install.runInstall}
+          onClose={install.closeSheet}
+        />
       </main>
     </LangContext.Provider>
   );

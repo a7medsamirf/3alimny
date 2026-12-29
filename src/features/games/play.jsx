@@ -416,7 +416,7 @@ export function MusicActivity({ onStar, onComplete, onBack }) {
   return (
     <ActivityShell title="الآلة الموسيقية" emoji="🎹" onBack={onBack}>
       <p className="mb-2 text-center text-base font-black text-ink/65">دوس على أي عمود تسمع نغمته</p>
-      <p className="mb-3 text-center text-xs font-bold text-ink/45">{`عزفت ${ar(played.length)} من ${ar(NOTES.length)} نغمات`}</p>
+      <p className="mb-3 text-center text-sm font-black text-ink/60"><NumText text={`عزفت ${ar(played.length)} من ${ar(NOTES.length)} نغمات`} /></p>
 
       <div className="brutal mb-4 flex items-end justify-center gap-1.5 bg-cream p-3">
         {NOTES.map((note) => (
