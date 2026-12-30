@@ -23,7 +23,7 @@ import { Mascot } from '@/components/Mascot';
 import { PathTile } from '@/features/home/HomeScreen';
 import { TraceBoard } from '@/features/games/activities';
 import { AppleArt, FeatureTile, GamepadArt, NumberOneArt, OwlArt, SparkleBadge } from '@/components/BrandArt';
-
+import { Icon } from '@/components/icons';
 /* الحروف اللي اتسمعت — محفوظة على الجهاز عشان شريط التقدم يفضل زي ما هو */
 const HEARD_KEY = '3alimny-english-heard-v1';
 
@@ -403,9 +403,9 @@ export function EnglishScreen({ onLetters, onNumbers, onWords, onPath, onBack, h
               خريطة التدرّج والستيكرز • ابدأ من المستوى الأول
             </span>
           </span>
-          <span className="shrink-0 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-white px-3.5 py-1.5 text-xs font-black text-ink shadow-hardsm">
-            ابدأ ←
-          </span>
+          <button className="flex shrink-0 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-white px-3.5 py-1.5 text-xs font-black text-ink shadow-hardsm">
+            ابدأ
+          </button>
         </button>
       ) : null}
     </ScreenShell>

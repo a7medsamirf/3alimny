@@ -8,7 +8,7 @@ import { useLang } from '@/lib/i18n';
 import { BackButton, ScreenShell, SpeakerButton } from '@/components/ui';
 import { AppleArt, FeatureTile, GamepadArt, NumberOneArt, OwlArt, SparkleBadge } from '@/components/BrandArt';
 import { TraceBoard } from '@/features/games/activities';
-
+import { Icon } from '@/components/icons';
 /* الحروف العربية اللي الطفل فتحها وسمعها — محفوظة محلياً */
 const AR_HEARD_KEY = '3alimny-arabic-heard-v1';
 
@@ -503,6 +503,9 @@ export function ArabicScreen({
         </div>
 
         <div className="mt-3 flex items-end justify-between gap-2">
+           <div className="-mb-2 shrink-0 leading-none">
+            <OwlArt size={86} />
+          </div>
           <div className="mb-3.5 flex-1 rounded-2xl border-[2.5px] border-ink bg-white px-3 py-2 text-ink shadow-hardsm">
             <div className="flex items-center justify-center gap-1.5 text-[0.74rem] font-black">
               <span aria-hidden="true">⭐</span>
@@ -517,17 +520,15 @@ export function ArabicScreen({
               />
             </div>
           </div>
-          <div className="-mb-2 shrink-0 leading-none">
-            <OwlArt size={86} />
-          </div>
+         
         </div>
       </div>
 
       {/* فقاعة كلام البومة بذيل يشاور لفوق نحو البومة */}
-      <div className="relative mt-3 mb-4 flex justify-end ps-2">
+      <div className="relative mt-3 mb-4 flex justify-start ps-2">
         <div className="relative inline-flex items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-white px-4 py-1.5 text-xs font-black text-ink shadow-hardsm">
           <span
-            className="absolute -top-[8px] left-7 h-3.5 w-3.5 rotate-45 border-l-[2.5px] border-t-[2.5px] border-ink bg-white"
+            className="absolute -top-[8px] right-10 h-3.5 w-3.5 rotate-45 border-l-[2.5px] border-t-[2.5px] border-ink bg-white"
             aria-hidden="true"
           />
           <span aria-hidden="true">🦉</span>
@@ -588,9 +589,9 @@ export function ArabicScreen({
               خريطة التدرّج والستيكرز • ابدأ من المستوى الأول
             </span>
           </span>
-          <span className="shrink-0 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-white px-3.5 py-1.5 text-xs font-black text-ink shadow-hardsm">
-            ابدأ ←
-          </span>
+          <button className="shrink-0 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-white px-3.5 py-1.5 text-xs font-black text-ink shadow-hardsm">
+            ابدأ 
+          </button>
         </button>
       ) : null}
     </ScreenShell>

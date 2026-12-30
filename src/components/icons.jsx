@@ -5,6 +5,7 @@
 
 import {
   ArrowRight,
+  ArrowLeft,
   BookOpen,
   Gamepad2,
   Home,
@@ -21,6 +22,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { forwardRef } from 'react';
 
 export const ICON_SIZE = 18;
 export const ICON_STROKE = 2.5;
@@ -31,7 +33,8 @@ const ICONS = {
   english: Languages,
   games: Gamepad2,
   path: Map,
-  back: ArrowRight,
+  back: ArrowLeft,
+  forward: ArrowRight,
   star: Star,
   parents: Users,
   sound: Volume2,
