@@ -21,6 +21,7 @@ import { AnimalSoundActivity, BabyMatchActivity, WildFarmActivity } from '@/feat
 import { MusicActivity, PuzzleActivity } from '@/features/games/play';
 import { QuizActivity } from '@/features/games/quiz';
 import { FirstSoundActivity, SoundHuntActivity } from '@/features/games/phonics';
+import { PositionActivity } from '@/features/games/positions';
 
 const REGISTRY = {
   trace: TraceActivity,
@@ -59,6 +60,7 @@ const REGISTRY = {
   quiz: QuizActivity,
   firstsound: FirstSoundActivity,
   soundhunt: SoundHuntActivity,
+  position: PositionActivity,
 };
 
 export function Activity(props) {

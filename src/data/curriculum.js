@@ -136,6 +136,49 @@ export const MADD = [
   { id: 6, letter: 'ل', forms: ['لَا', 'لُو', 'لِي'], audio: 'madd-06' },
 ];
 
+/* مكان الحرف في الكلمة: لكل حرف الكلمات اللي بنسأل عليها «الحرف فين؟»،
+   وكل كلمة معاها مكان الحرف فيها: first = أول الكلمة، middle = وسطها، last = آخرها.
+   شرط الكلمات: الحرف بيظهر فيها مرة واحدة بس (مش مرتين)، والشكل اللي بيظهر بيه
+   هو نفس الحرف، و«ال» التعريف ما بتتحسبش بداية كلمة.
+   الحرف اللي ملقيناش له كلمة طبيعية في مكان معيّن، المكان ده بيتشال بدل ما نحط
+   كلمة غريبة على طفل. */
+export const LETTER_POSITIONS = [
+  { id: 1, words: [{ word: 'أَسَد', pos: 'first' }, { word: 'رَأْس', pos: 'middle' }] },
+  { id: 2, words: [{ word: 'بَطَّة', pos: 'first' }, { word: 'خُبْز', pos: 'middle' }, { word: 'قَلْب', pos: 'last' }] },
+  { id: 3, words: [{ word: 'تُفَّاحَة', pos: 'first' }, { word: 'كِتَاب', pos: 'middle' }, { word: 'بِنْت', pos: 'last' }] },
+  { id: 4, words: [{ word: 'ثَعْلَب', pos: 'first' }] },
+  { id: 5, words: [{ word: 'جَمَل', pos: 'first' }, { word: 'نَجْمَة', pos: 'middle' }, { word: 'ثَلْج', pos: 'last' }] },
+  { id: 6, words: [{ word: 'حُصَان', pos: 'first' }, { word: 'سَحَاب', pos: 'middle' }, { word: 'مِفْتَاح', pos: 'last' }] },
+  { id: 7, words: [{ word: 'خَرُوف', pos: 'first' }, { word: 'نَخْلَة', pos: 'middle' }, { word: 'مِطْبَخ', pos: 'last' }] },
+  { id: 8, words: [{ word: 'دَجَاجَة', pos: 'first' }, { word: 'مَدْرَسَة', pos: 'middle' }, { word: 'وَلَد', pos: 'last' }] },
+  { id: 9, words: [{ word: 'ذُرَة', pos: 'first' }, { word: 'أُذُن', pos: 'middle' }] },
+  { id: 10, words: [{ word: 'رِيشَة', pos: 'first' }, { word: 'قِرْد', pos: 'middle' }, { word: 'بَحْر', pos: 'last' }] },
+  { id: 11, words: [{ word: 'زَرَافَة', pos: 'first' }, { word: 'جَزَر', pos: 'middle' }, { word: 'مَوْز', pos: 'last' }] },
+  { id: 12, words: [{ word: 'سَمَكَة', pos: 'first' }, { word: 'مِسْطَرَة', pos: 'middle' }, { word: 'جَرَس', pos: 'last' }] },
+  { id: 13, words: [{ word: 'شَمْس', pos: 'first' }, { word: 'فَرَاشَة', pos: 'middle' }, { word: 'قِرْش', pos: 'last' }] },
+  { id: 14, words: [{ word: 'صَقْر', pos: 'first' }, { word: 'عُصْفُور', pos: 'middle' }, { word: 'مِقَصّ', pos: 'last' }] },
+  { id: 15, words: [{ word: 'ضِفْدَع', pos: 'first' }, { word: 'بَيْضَة', pos: 'middle' }, { word: 'أَرْض', pos: 'last' }] },
+  { id: 16, words: [{ word: 'طَيَّارَة', pos: 'first' }, { word: 'قِطَّة', pos: 'middle' }, { word: 'خَطّ', pos: 'last' }] },
+  { id: 17, words: [{ word: 'ظَرْف', pos: 'first' }, { word: 'نَظَّارَة', pos: 'middle' }, { word: 'حَظّ', pos: 'last' }] },
+  { id: 18, words: [{ word: 'عِنَب', pos: 'first' }, { word: 'لُعْبَة', pos: 'middle' }, { word: 'شَارِع', pos: 'last' }] },
+  { id: 19, words: [{ word: 'غَزَالَة', pos: 'first' }, { word: 'أُغْنِيَة', pos: 'middle' }] },
+  { id: 20, words: [{ word: 'فِيل', pos: 'first' }, { word: 'خُفَّاش', pos: 'middle' }, { word: 'هَاتِف', pos: 'last' }] },
+  { id: 21, words: [{ word: 'قَمَر', pos: 'first' }, { word: 'بَقَرَة', pos: 'middle' }, { word: 'وَرَق', pos: 'last' }] },
+  { id: 22, words: [{ word: 'كَلْب', pos: 'first' }, { word: 'سُكَّر', pos: 'middle' }, { word: 'دِيك', pos: 'last' }] },
+  { id: 23, words: [{ word: 'لَيْمُون', pos: 'first' }, { word: 'قَلَم', pos: 'middle' }, { word: 'عَسَل', pos: 'last' }] },
+  { id: 24, words: [{ word: 'مِلْعَقَة', pos: 'first' }, { word: 'نَمْلَة', pos: 'middle' }, { word: 'فَم', pos: 'last' }] },
+  { id: 25, words: [{ word: 'نَحْلَة', pos: 'first' }, { word: 'شَنْطَة', pos: 'middle' }, { word: 'لِسَان', pos: 'last' }] },
+  { id: 26, words: [{ word: 'هَدِيَّة', pos: 'first' }, { word: 'نَهْر', pos: 'middle' }, { word: 'وَجْه', pos: 'last' }] },
+  { id: 27, words: [{ word: 'وَرْدَة', pos: 'first' }, { word: 'لَوْن', pos: 'middle' }, { word: 'جِرْو', pos: 'last' }] },
+  { id: 28, words: [{ word: 'يَد', pos: 'first' }, { word: 'بَيْت', pos: 'middle' }, { word: 'كُرْسِي', pos: 'last' }] },
+];
+
+export function letterPositions(letter) {
+  if (!letter) return [];
+  const found = LETTER_POSITIONS.find((x) => x.id === letter.id);
+  return found ? found.words : [];
+}
+
 export const LEVELS = [
   {
     id: 'letters-1', kind: 'letters', activity: 'trace', title: 'المستوى الأول',
@@ -156,6 +199,10 @@ export const LEVELS = [
   {
     id: 'letters-5', kind: 'letters', activity: 'word', title: 'المستوى الخامس',
     sub: 'ن · ه · و · ي', color: 'bg-tangerine', emoji: '🔤', letters: [25, 26, 27, 28],
+  },
+  {
+    id: 'letters-6', kind: 'letters', activity: 'position', title: 'المستوى السادس',
+    sub: 'ب · ج · س · ع · ك · ن', color: 'bg-grape', emoji: '📍', letters: [2, 5, 12, 18, 22, 25],
   },
   {
     id: 'madd-1', kind: 'madd', activity: 'listen', title: 'المد الأول',
@@ -191,6 +238,7 @@ export const ACTIVITIES = {
   countmatch: { name: 'وصّل الرقم بالمجموعة', emoji: '🧮' },
   spell: { name: 'هجّي الكلمة', emoji: '🔤' },
   wordpic: { name: 'حرف وكلمة', emoji: '🖼️' },
+  position: { name: 'الحرف فين؟', emoji: '📍' },
   numpad: { name: 'لوحة الأرقام', emoji: '⌨️' },
   balloons: { name: 'بالونات الأرقام', emoji: '🎈' },
   seq: { name: 'الأرقام الناقصة', emoji: '🔢' },
@@ -218,7 +266,7 @@ export const ACTIVITIES = {
 export const GAMES_TOTAL = Object.keys(ACTIVITIES).length;
 
 /* الألعاب المعروضة في قسم الألعاب */
-export const SKILL_GAMES = ['quiz', 'puzzle', 'music', 'patterns', 'shapes', 'findcolor', 'colortrain', 'colorcards', 'sizecmp', 'missing', 'memory', 'odd', 'order', 'countmatch', 'balloons', 'moreless', 'add', 'seq', 'firstsound', 'soundhunt'];
+export const SKILL_GAMES = ['quiz', 'puzzle', 'music', 'patterns', 'shapes', 'findcolor', 'colortrain', 'colorcards', 'sizecmp', 'missing', 'memory', 'odd', 'order', 'countmatch', 'balloons', 'moreless', 'add', 'seq', 'firstsound', 'soundhunt', 'position'];
 
 
 export const COUNT_EMOJIS = ['🍎', '⭐', '🐟', '🌹', '🍌', '🚗', '🐝', '🎈'];

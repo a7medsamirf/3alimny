@@ -73,6 +73,7 @@ export const GAME_COLORS = {
   word: 'bg-bubble',
   first: 'bg-bubble',
   find: 'bg-bubble',
+  position: 'bg-bubble',
   order: 'bg-bubble',
   spell: 'bg-bubble',
   wordpic: 'bg-bubble',
