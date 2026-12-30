@@ -1,5 +1,12 @@
-import { ACTIVITIES, LETTERS, LEVELS, NUMBERS } from '@/data/curriculum';
-import { LEGACY_STORAGE_KEY, LOGIC_GAMES, MADD_GAMES, NUMBER_GAMES, STORAGE_KEY } from '@/config/constants';
+import { ACTIVITIES, LETTERS, LEVELS, NUMBERS, SKILL_GAMES } from '@/data/curriculum';
+import {
+  FEATURED_GAMES,
+  LEGACY_STORAGE_KEY,
+  LOGIC_GAMES,
+  MADD_GAMES,
+  NUMBER_GAMES,
+  STORAGE_KEY,
+} from '@/config/constants';
 
 export function emptyProgress() {
   return { stars: 0, completed: {}, pos: {}, plays: {}, stickers: {}, days: {}, name: '', lastAt: null };
@@ -35,6 +42,19 @@ export function saveProgress(progress) {
 
 export function nextLevelIndex(progress) {
   return LEVELS.findIndex((l) => !progress.completed[l.id]);
+}
+
+/* الأكثر لعبًا: الترتيب من عدّاد اللعب اللي التطبيق بيسجّله أصلاً.
+   الألعاب اللي اتلعبت بتيجي الأول، واللي مالها تاريخ بيتحسب بالترتيب الثابت
+   في FEATURED_GAMES — فالترتيب مابيبقاش فاضي أبداً. */
+export function topPlayedGames(progress, count = 3) {
+  const plays = (progress && progress.plays) || {};
+  const base = [...FEATURED_GAMES, ...SKILL_GAMES.filter((key) => !FEATURED_GAMES.includes(key))];
+  return base
+    .map((key) => ({ key, n: Number(plays[key]) || 0 }))
+    .sort((a, b) => b.n - a.n)
+    .slice(0, count)
+    .map((item) => item.key);
 }
 
 export function gameKind(activity) {

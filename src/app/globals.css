@@ -58,14 +58,14 @@ body {
   }
   /* illustrated activity tile: big art on top, label band at the bottom */
   .tile {
-    @apply relative flex flex-col overflow-hidden rounded-2xl border-[3px] border-ink shadow-hard
+    @apply relative flex flex-col overflow-hidden rounded-[20px] border-[3px] border-ink shadow-hard
            select-none cursor-pointer transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
   }
   .tile-band {
-    @apply mt-auto flex min-h-[2.9rem] flex-col items-center justify-center border-t-[3px] border-ink bg-white px-1.5 py-1.5 text-center text-[0.78rem] font-black leading-tight;
+    @apply mt-auto flex min-h-[2.75rem] flex-col items-center justify-center border-t-[3px] border-ink bg-white px-2 py-1.5 text-center text-[0.8rem] font-black leading-tight text-ink;
   }
   .tile-art {
-    @apply flex flex-1 items-center justify-center py-3 text-[3rem] leading-none;
+    @apply flex flex-1 items-center justify-center py-3 text-[2.75rem] leading-none;
   }
   /* كارت حرف: لون مصمت واحد، حرف أبيض فوق وإيموجي تحته، حواف مدورة كبيرة
      وظل ناعم بدل الحد السميك والظل الحاد. مستقل عن .tile عشان مايغيّرش كروت الأقسام. */
@@ -168,7 +168,16 @@ body {
 }
 
 
-/* الطباعة: الشهادة بس */
+/* إخفاء شريط التمرير مع إبقاء التمرير باللمس شغال */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* طباعة: الشهادة بس */
 @media print {
   @page {
     size: A4;

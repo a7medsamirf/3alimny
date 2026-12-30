@@ -668,7 +668,7 @@ export function SizeCompareActivity({ onStar, onComplete, onBack }) {
   return (
     <ActivityShell title="الكبير والصغير" emoji="📏" step={round + 1} total={TOTAL} onBack={onBack}>
       <div className="brutal mb-4 bg-sun p-3 text-center text-lg font-black">
-        دوس على اللي {data.wantBig ? 'أكبر' : 'أصغر'}
+        دوس على الشكل {data.wantBig ? 'الكبير' : 'الصغير'}
       </div>
       <div className="flex items-end justify-center gap-3">
         {data.sizes.map((s, i) => (

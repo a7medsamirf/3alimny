@@ -27,6 +27,55 @@ function voice() {
 
 let seqToken = 0;
 
+/* كتم عام للتطبيق من الهيدر */
+const MUTE_KEY = '3alimny-muted-v1';
+let globalMuted = false;
+const muteListeners = new Set();
+
+if (typeof window !== 'undefined') {
+  try {
+    globalMuted = window.localStorage.getItem(MUTE_KEY) === '1';
+  } catch (e) {
+    globalMuted = false;
+  }
+}
+
+export function isMuted() {
+  return globalMuted;
+}
+
+export function setMuted(value) {
+  globalMuted = Boolean(value);
+  try {
+    window.localStorage.setItem(MUTE_KEY, globalMuted ? '1' : '0');
+  } catch (e) {
+    /* ignore */
+  }
+  if (globalMuted) stopVoice();
+  muteListeners.forEach((fn) => fn(globalMuted));
+}
+
+export function toggleMuted() {
+  setMuted(!globalMuted);
+  return globalMuted;
+}
+
+export function useMute() {
+  const [muted, setLocal] = useState(false);
+
+  useEffect(() => {
+    setLocal(globalMuted);
+    const handler = (val) => setLocal(val);
+    muteListeners.add(handler);
+    return () => {
+      muteListeners.delete(handler);
+    };
+  }, []);
+
+  const toggle = useCallback(() => toggleMuted(), []);
+  return { muted, toggle, setMuted };
+}
+
 function cancelSpeech() {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
   try {
@@ -50,7 +99,7 @@ export function stopVoice() {
 }
 
 export function playFile(src) {
-  if (!src) return;
+  if (!src || globalMuted) return;
   cancelSpeech();
   const el = voice();
   if (!el) return;
@@ -102,7 +151,7 @@ export function playAfterCurrent(src) {
    أي تشغيل تاني في النص بيلغي السلسلة (نفس قاعدة الصوت الواحد). */
 export function playSequence(sources) {
   const list = (sources || []).filter(Boolean);
-  if (!list.length) return;
+  if (!list.length || globalMuted) return;
   cancelSpeech();
   const el = voice();
   if (!el) return;

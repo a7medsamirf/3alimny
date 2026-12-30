@@ -16,7 +16,7 @@ import {
   shuffle,
   stripDiacritics,
 } from '@/data/curriculum';
-import { ActivityShell, SpeakerButton, Toast } from '@/components/ui';
+import { ActivityShell, Toast } from '@/components/ui';
 import { clipUrl, playAfterCurrent, playFile, playWrong } from '@/lib/audio';
 import { useSafeTimeout } from '@/hooks/useSafeTimeout';
 
@@ -29,30 +29,43 @@ function chunk(list, size) {
 /* ------------------------------------------------------- 1) تتبع الحرف */
 
 const PENS = [
-  { key: 'sm', label: 'صغير', width: 0.045, dot: 5 },
-  { key: 'md', label: 'وسط', width: 0.075, dot: 11 },
-  { key: 'lg', label: 'كبير', width: 0.105, dot: 18 },
+  { key: 'sm', label: 'صغير', width: 0.048, dot: 6 },
+  { key: 'md', label: 'وسط', width: 0.075, dot: 10 },
+  { key: 'lg', label: 'كبير', width: 0.105, dot: 15 },
 ];
 
-const INKS = ['#3E6FC4', '#FF6B6B', '#17A97C', '#FF9E3D', '#B4A4EE', '#14224A'];
+const INKS = ['#2496E5', '#21A55B', '#F08A24', '#FFD233', '#FF5E62', '#9B5DE5'];
 
-export function TraceBoard({ letter, onDone, resetKey }) {
-  const wrapRef = useRef(null);
+function traceMessage(pct) {
+  if (pct <= 0) return 'ابدأ ارسم فوق الحرف';
+  if (pct < 25) return `${arabicNumber(pct)}% بداية حلوة!`;
+  if (pct < 60) return `${arabicNumber(pct)}% ممتاز!`;
+  return `${arabicNumber(pct)}% برافو! ⭐`;
+}
+
+export function TraceBoard({ letter, onDone, onHear, resetKey }) {
+  const outerRef = useRef(null);
   const baseRef = useRef(null);
   const drawRef = useRef(null);
   const topRef = useRef(null);
   const maskRef = useRef(null);
   const statsRef = useRef({ target: 0, done: false, drawing: false, last: null, px: 0, dpr: 1 });
+  const guideRef = useRef(null);
   const [pct, setPct] = useState(0);
   const [size, setSize] = useState(320);
-  const [pen, setPen] = useState('sm');
+  const [pen, setPen] = useState('md');
   const [ink, setInk] = useState(INKS[0]);
-  const guideRef = useRef(null);
+  const [checkMsg, setCheckMsg] = useState(null);
+  const [localReset, setLocalReset] = useState(0);
+  const later = useSafeTimeout();
 
   useEffect(() => {
-    const el = wrapRef.current;
+    const el = outerRef.current;
     if (!el) return undefined;
-    const measure = () => setSize(Math.max(220, Math.min(el.clientWidth, 330)));
+    const measure = () => {
+      const inner = Math.max(220, el.clientWidth - 16);
+      setSize(Math.min(inner, 360));
+    };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
@@ -73,42 +86,73 @@ export function TraceBoard({ letter, onDone, resetKey }) {
 
     const bctx = base.getContext('2d');
     bctx.setTransform(1, 0, 0, 1, 0, 0);
-    bctx.fillStyle = '#ffffff';
-    bctx.fillRect(0, 0, px, px);
+    bctx.clearRect(0, 0, px, px);
+
+    /* نرسم الحرف الدليلي في المنتصف تماماً على قناع قياس منفصل حتى تكون النسبة دقيقة 100% */
     bctx.save();
     bctx.scale(dpr, dpr);
-    const glyph = Math.round(size * (letter.latin ? 0.66 : 0.6));
+
+    /* خطوط إرشادية خفيفة تساعد الطفل يظبط مكانه */
+    bctx.strokeStyle = 'rgba(180, 168, 145, 0.25)';
+    bctx.lineWidth = 1.5;
+    bctx.setLineDash([5, 6]);
+    bctx.beginPath();
+    bctx.moveTo(16, size / 2 + size * 0.04);
+    bctx.lineTo(size - 16, size / 2 + size * 0.04);
+    bctx.moveTo(size / 2, 46);
+    bctx.lineTo(size / 2, size - 16);
+    bctx.stroke();
+    bctx.setLineDash([]);
+
+    const glyph = Math.round(size * (letter.latin ? 0.62 : 0.56));
     const glyphFont = letter.latin
       ? `900 ${glyph}px "Arial Black", "Segoe UI", Arial, sans-serif`
       : `900 ${glyph}px "AppGlyph", "Noto Naskh Arabic", Tahoma, sans-serif`;
-    bctx.font = glyphFont;
-    bctx.textAlign = 'center';
-    bctx.textBaseline = 'middle';
-    const gy = size / 2 + size * 0.04;
-    /* الحرف الدليلي لازم يبان عشان الطفل يرسم فوقه: رمادي دافي واضح مش بيج فاتح */
-    bctx.fillStyle = '#b9ae95';
-    bctx.fillText(letter.l, size / 2, gy);
-    guideRef.current = { font: glyphFont, x: size / 2, y: gy };
-    bctx.lineWidth = Math.max(4, size * 0.018);
-    bctx.strokeStyle = '#5d5340';
-    bctx.lineJoin = 'round';
-    bctx.setLineDash([]);
-    bctx.strokeText(letter.l, size / 2, gy);
-    bctx.restore();
+    const gx = size / 2;
+    const gy = size / 2 + size * (letter.latin ? 0.08 : 0.06);
 
-    const data = bctx.getImageData(0, 0, px, px).data;
+    /* قناع التغطية: نقرأه من رسم شفاف مؤقت حتى لا تُحسب الخطوط الإرشادية */
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = px;
+    maskCanvas.height = px;
+    const mctx = maskCanvas.getContext('2d');
+    mctx.scale(dpr, dpr);
+    mctx.font = glyphFont;
+    mctx.textAlign = 'center';
+    mctx.textBaseline = 'middle';
+    mctx.fillStyle = '#000';
+    mctx.fillText(letter.l, gx, gy);
+
+    const mdata = mctx.getImageData(0, 0, px, px).data;
     const mask = new Uint8Array(px * px);
     let target = 0;
     for (let i = 0; i < mask.length; i += 1) {
-      const r = data[i * 4];
-      const g = data[i * 4 + 1];
-      const b = data[i * 4 + 2];
-      if (r < 246 || g < 246 || b < 246) {
+      if (mdata[i * 4 + 3] > 90) {
         mask[i] = 1;
         target += 1;
       }
     }
     maskRef.current = mask;
+
+    /* رسم الحرف المفرّغ بشكل أنيق وواضح للأطفال */
+    bctx.font = glyphFont;
+    bctx.textAlign = 'center';
+    bctx.textBaseline = 'middle';
+    bctx.fillStyle = '#F3EFE4';
+    bctx.fillText(letter.l, gx, gy);
+    bctx.lineJoin = 'round';
+    bctx.lineCap = 'round';
+    bctx.lineWidth = Math.max(4, size * 0.016);
+    bctx.strokeStyle = '#BFB5A2';
+    bctx.strokeText(letter.l, gx, gy);
+    bctx.lineWidth = Math.max(2, size * 0.008);
+    bctx.strokeStyle = '#8F8473';
+    bctx.setLineDash([7, 7]);
+    bctx.strokeText(letter.l, gx, gy);
+    bctx.setLineDash([]);
+    bctx.restore();
+
+    guideRef.current = { font: glyphFont, x: gx, y: gy };
     statsRef.current = { target, done: false, drawing: false, last: null, px, dpr };
 
     const dctx = draw.getContext('2d');
@@ -120,25 +164,53 @@ export function TraceBoard({ letter, onDone, resetKey }) {
       tctx.clearRect(0, 0, px, px);
     }
     setPct(0);
-  }, [letter.l, letter.latin, size, resetKey]);
+    setCheckMsg(null);
+  }, [letter.l, letter.latin, size, resetKey, localReset]);
 
-  const measureCoverage = useCallback(() => {
+  const computeCoverage = useCallback(() => {
     const s = statsRef.current;
     const draw = drawRef.current;
-    if (!draw || !s.target) return;
-    const data = draw.getContext('2d').getImageData(0, 0, s.px, s.px).data;
     const mask = maskRef.current;
+    if (!draw || !mask || !s.target) return 0;
+    const data = draw.getContext('2d').getImageData(0, 0, s.px, s.px).data;
     let covered = 0;
     for (let i = 0; i < mask.length; i += 1) {
       if (mask[i] && data[i * 4 + 3] > 80) covered += 1;
     }
-    const value = Math.min(100, Math.round((covered / s.target) * 100));
+    return Math.min(100, Math.round((covered / s.target) * 100));
+  }, []);
+
+  const measureCoverage = useCallback(() => {
+    const s = statsRef.current;
+    const value = computeCoverage();
     setPct(value);
     if (value >= 60 && !s.done) {
       s.done = true;
+      setCheckMsg({ kind: 'good', text: 'برافو! كتبت الحرف صح ⭐' });
       onDone();
     }
-  }, [onDone]);
+  }, [computeCoverage, onDone]);
+
+  const handleVerify = () => {
+    const s = statsRef.current;
+    if (s.done) {
+      setCheckMsg({ kind: 'good', text: 'برافو! كتبت الحرف صح ⭐' });
+      return;
+    }
+    const value = computeCoverage();
+    setPct(value);
+    if (value >= 45) {
+      s.done = true;
+      setCheckMsg({ kind: 'good', text: 'ممتاز! كتبت الحرف حلو أوي ⭐' });
+      onDone();
+    } else if (value === 0) {
+      setCheckMsg({ kind: 'hint', text: 'ارسم بصباعك فوق الحرف الأول ✍️' });
+      later(() => setCheckMsg(null), 2000);
+    } else {
+      setCheckMsg({ kind: 'hint', text: `حلو! كمّل كمان شوية (${arabicNumber(value)}%)` });
+      later(() => setCheckMsg(null), 2000);
+    }
+  };
 
   const point = (e) => {
     const rect = drawRef.current.getBoundingClientRect();
@@ -149,10 +221,10 @@ export function TraceBoard({ letter, onDone, resetKey }) {
     const draw = drawRef.current;
     const s = statsRef.current;
     const ctx = draw.getContext('2d');
-    const penDef = PENS.find((p) => p.key === pen) || PENS[0];
-    const width = Math.max(5, size * penDef.width);
+    const penDef = PENS.find((p) => p.key === pen) || PENS[1];
+    const width = Math.max(6, size * penDef.width);
     ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.92;
     ctx.strokeStyle = ink;
     ctx.fillStyle = ink;
     ctx.lineWidth = width;
@@ -166,20 +238,21 @@ export function TraceBoard({ letter, onDone, resetKey }) {
     ctx.arc(to.x, to.y, width / 2, 0, Math.PI * 2);
     ctx.fill();
 
-    /* الحرف يفضل باين فوق القلم مهما كان حجمه — على طبقة لوحدها عشان مايتجمعش */
+    /* خط الحرف الخارجي يفضل باين بخفة فوق الحبر */
     const g = guideRef.current;
     const top = topRef.current;
     if (g && top) {
       const tctx = top.getContext('2d');
       tctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
       tctx.clearRect(0, 0, size, size);
-      tctx.globalAlpha = 0.3;
       tctx.font = g.font;
       tctx.textAlign = 'center';
       tctx.textBaseline = 'middle';
-      tctx.fillStyle = '#14224A';
-      tctx.fillText(letter.l, g.x, g.y);
-      tctx.globalAlpha = 1;
+      tctx.lineWidth = Math.max(2, size * 0.008);
+      tctx.strokeStyle = 'rgba(20, 34, 74, 0.22)';
+      tctx.setLineDash([6, 6]);
+      tctx.strokeText(letter.l, g.x, g.y);
+      tctx.setLineDash([]);
     }
   };
 
@@ -223,12 +296,41 @@ export function TraceBoard({ letter, onDone, resetKey }) {
     if (topRef.current) topRef.current.getContext('2d').clearRect(0, 0, s.px, s.px);
     s.done = false;
     setPct(0);
+    setCheckMsg(null);
   };
+
+  const handleHear = () => {
+    if (onHear) {
+      onHear();
+      return;
+    }
+    if (letter.audio) playFile(clipUrl(letter.audio));
+  };
+
+  const doneNow = pct >= 60 || (checkMsg && checkMsg.kind === 'good');
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border-[3px] border-ink bg-white p-1.5 shadow-hardsm">
-        <div className="flex items-center gap-1">
+      {/* شريط أدوات الرسم الموحّد: ٦ ألوان · ٣ أحجام قلم · زر مسح */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-[2.5px] border-ink bg-white px-2.5 py-2 shadow-hardsm">
+        <div className="flex items-center gap-1.5">
+          {INKS.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setInk(c)}
+              aria-label={`لون ${c}`}
+              className={`h-7 w-7 rounded-full border-[2.5px] transition-transform active:scale-95 ${
+                ink === c ? 'scale-105 border-ink ring-2 ring-sun' : 'border-ink/30'
+              }`}
+              style={{ backgroundColor: c }}
+            />
+          ))}
+        </div>
+
+        <span className="hidden h-6 w-[2px] bg-ink/15 sm:block" aria-hidden="true" />
+
+        <div className="flex items-center gap-1.5">
           {PENS.map((p) => (
             <button
               key={p.key}
@@ -236,7 +338,7 @@ export function TraceBoard({ letter, onDone, resetKey }) {
               onClick={() => setPen(p.key)}
               aria-label={`قلم ${p.label}`}
               title={`قلم ${p.label}`}
-              className={`flex h-9 w-9 items-center justify-center rounded-full border-[3px] ${
+              className={`flex h-8 w-8 items-center justify-center rounded-full border-[2.5px] transition-transform active:scale-95 ${
                 pen === p.key ? 'border-ink bg-sun' : 'border-ink/20 bg-white'
               }`}
             >
@@ -244,51 +346,113 @@ export function TraceBoard({ letter, onDone, resetKey }) {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-1">
-          {INKS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setInk(c)}
-              aria-label={`لون ${c}`}
-              className={`h-7 w-7 rounded-full border-[3px] ${
-                ink === c ? 'border-ink ring-2 ring-sun' : 'border-ink/25'
-              }`}
-              style={{ backgroundColor: c }}
-            />
-          ))}
-        </div>
-      </div>
-      <div ref={wrapRef} className="brutal relative overflow-hidden bg-white p-0">
-        <canvas ref={baseRef} className="block" />
-        <canvas
-          ref={drawRef}
-          className="absolute left-0 top-0 block"
-          style={{ touchAction: 'none' }}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          onPointerLeave={onUp}
-        />
-        <canvas ref={topRef} className="pointer-events-none absolute left-0 top-0 block" />
-      </div>
-      <div className="mt-3 flex items-center gap-2">
-        <div className="h-4 flex-1 border-[3px] border-ink bg-white">
-          <div className="h-full bg-leaf" style={{ width: `${pct}%` }} />
-        </div>
-        <span className="text-sm font-black text-ink/60" dir="ltr">
-          {pct}%
-        </span>
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <SpeakerButton name={letter.audio} label="اسمع الحرف" size="sm" />
+
         <button
           type="button"
           onClick={clear}
-          className="brutal-btn-sm bg-white px-4 py-2 text-base font-black"
+          className="flex h-8 items-center gap-1 rounded-full border-[2.5px] border-ink bg-cream px-2.5 text-xs font-black text-ink transition-transform active:translate-y-[1px]"
         >
-          ↺ امسح
+          <span aria-hidden="true">🧽</span>
+          <span>امسح</span>
+        </button>
+      </div>
+
+      {/* لوحة الرسم: خلفية منقّطة كراسات أطفال + الحرف في المنتصف تماماً (RTL/LTR) */}
+      <div
+        ref={outerRef}
+        className="brutal relative overflow-hidden rounded-[24px] p-2"
+        style={{
+          backgroundColor: '#FDFBF5',
+          backgroundImage: 'radial-gradient(#E3DAC5 1.6px, transparent 1.6px)',
+          backgroundSize: '18px 18px',
+        }}
+      >
+        <div className="relative z-10 flex justify-center pt-1">
+          <button
+            type="button"
+            onClick={handleHear}
+            className="flex items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-white px-3.5 py-1.5 text-xs font-black text-ink shadow-hardsm transition-transform active:translate-y-[1px]"
+          >
+            <span aria-hidden="true">🔊</span>
+            <span>اسمع نطق الحرف</span>
+          </button>
+        </div>
+
+        <div
+          dir="ltr"
+          className="relative mx-auto -mt-2"
+          style={{ width: `${size}px`, height: `${size}px` }}
+        >
+          <canvas ref={baseRef} className="absolute inset-0 block" />
+          <canvas
+            ref={drawRef}
+            className="absolute inset-0 block cursor-crosshair"
+            style={{ touchAction: 'none' }}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            onPointerLeave={onUp}
+          />
+          <canvas ref={topRef} className="pointer-events-none absolute inset-0 block" />
+        </div>
+      </div>
+
+      {/* شريط التقدّم بالنجمة */}
+      <div className="mt-3 flex items-center gap-2">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[2.5px] border-ink bg-sun text-lg shadow-hardsm">
+          {doneNow ? '🌟' : '⭐'}
+        </span>
+        <div className="relative h-8 flex-1 overflow-hidden rounded-full border-[2.5px] border-ink bg-[#FFF4D1]">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${doneNow ? 'bg-leaf' : 'bg-sun'}`}
+            style={{ width: `${pct}%` }}
+          />
+          <span
+            className={`pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-black ${
+              doneNow ? 'text-white' : 'text-ink'
+            }`}
+          >
+            {traceMessage(pct)}
+          </span>
+        </div>
+      </div>
+
+      {checkMsg ? (
+        <div
+          className={`mt-2 rounded-2xl border-[2.5px] border-ink px-3 py-2 text-center text-sm font-black shadow-hardsm ${
+            checkMsg.kind === 'good' ? 'bg-leaf text-white' : 'bg-white text-ink'
+          }`}
+        >
+          {checkMsg.text}
+        </div>
+      ) : null}
+
+      {/* صف الأزرار الثلاثة الواضحة */}
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onClick={() => setLocalReset((k) => k + 1)}
+          className="brutal-btn-sm flex items-center justify-center gap-1 bg-white px-2 py-2.5 text-xs font-black text-ink sm:text-sm"
+        >
+          <span>↺</span>
+          <span>اكتبه تاني</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleVerify}
+          className="brutal-btn-sm flex items-center justify-center gap-1 bg-sun px-2 py-2.5 text-xs font-black text-ink sm:text-sm"
+        >
+          <span>✓</span>
+          <span>تحقق</span>
+        </button>
+        <button
+          type="button"
+          onClick={clear}
+          className="brutal-btn-sm flex items-center justify-center gap-1 bg-white px-2 py-2.5 text-xs font-black text-ink sm:text-sm"
+        >
+          <span>🧹</span>
+          <span>امسح الكل</span>
         </button>
       </div>
     </div>

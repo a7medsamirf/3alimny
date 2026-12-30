@@ -222,51 +222,73 @@ export const LEVELS = [
   },
 ];
 
+/* تصنيفات الألعاب: كل لعبة ليها تصنيف أساسي واحد بس، وشرائح شاشة الأنشطة
+   بتتبني من التصنيفات اللي موجودة فعلاً في الألعاب — مش من قائمة ثابتة. */
+export const CATEGORIES = [
+  { key: 'thinking', label: 'تفكير', color: 'bg-grape' },
+  { key: 'math', label: 'حساب', color: 'bg-aqua' },
+  { key: 'colors', label: 'ألوان', color: 'bg-leaf' },
+  { key: 'puzzles', label: 'بازل وموسيقى', color: 'bg-tangerine' },
+  { key: 'review', label: 'مراجعة', color: 'bg-bubble' },
+];
+
 export const ACTIVITIES = {
-  trace: { name: 'تتبّع الحرف', emoji: '✍️' },
-  match: { name: 'وصّل الحرف بالصورة', emoji: '🧩' },
-  memory: { name: 'الذاكرة', emoji: '🃏' },
-  odd: { name: 'المختلف', emoji: '🔍' },
-  word: { name: 'رتّب الكلمة', emoji: '🔤' },
-  listen: { name: 'اسمع واختار', emoji: '👂' },
-  color: { name: 'لوّن', emoji: '🎨' },
-  tapcount: { name: 'عدّ باللمس', emoji: '👆' },
-  dots: { name: 'وصّل النقط', emoji: '✏️' },
-  order: { name: 'رتّب الحروف', emoji: '🪜' },
-  find: { name: 'دور على الحرف', emoji: '🔎' },
-  first: { name: 'الحرف الأول', emoji: '🖼️' },
-  countmatch: { name: 'وصّل الرقم بالمجموعة', emoji: '🧮' },
-  spell: { name: 'هجّي الكلمة', emoji: '🔤' },
-  wordpic: { name: 'حرف وكلمة', emoji: '🖼️' },
-  position: { name: 'الحرف فين؟', emoji: '📍' },
-  numpad: { name: 'لوحة الأرقام', emoji: '⌨️' },
-  balloons: { name: 'بالونات الأرقام', emoji: '🎈' },
-  seq: { name: 'الأرقام الناقصة', emoji: '🔢' },
-  add: { name: 'اجمع', emoji: '➕' },
-  moreless: { name: 'مين أكتر؟', emoji: '⚖️' },
-  patterns: { name: 'الأنماط', emoji: '🔁' },
-  shapes: { name: 'الأشكال', emoji: '🔺' },
-  findcolor: { name: 'لاقي اللون', emoji: '🎨' },
-  sizecmp: { name: 'الكبير والصغير', emoji: '📏' },
-  missing: { name: 'إيه الناقص؟', emoji: '❓' },
-  ntrace: { name: 'اكتب الرقم', emoji: '✏️' },
-  colortrain: { name: 'قطار الألوان', emoji: '🚂' },
-  colorcards: { name: 'بطاقات الألوان', emoji: '🃏' },
-  wildfarm: { name: 'البرية والمزرعة', emoji: '🌍' },
-  babymatch: { name: 'الأم وصغيرها', emoji: '🐣' },
-  animalsound: { name: 'اسمع الصوت واختار', emoji: '👂' },
-  puzzle: { name: 'البازل', emoji: '🧩' },
-  music: { name: 'الآلة الموسيقية', emoji: '🎹' },
-  quiz: { name: 'امتحان صغير', emoji: '🎯' },
-  firstsound: { name: 'أول صوت', emoji: '🗣️' },
-  soundhunt: { name: 'صوت الحرف', emoji: '👂' },
+  trace: { name: 'تتبّع الحرف', emoji: '✍️', cat: 'thinking' },
+  match: { name: 'وصّل الحرف بالصورة', emoji: '🧩', cat: 'thinking' },
+  memory: { name: 'الذاكرة', emoji: '🃏', cat: 'thinking' },
+  odd: { name: 'المختلف', emoji: '🔍', cat: 'thinking' },
+  word: { name: 'رتّب الكلمة', emoji: '🔤', cat: 'review' },
+  listen: { name: 'اسمع واختار', emoji: '👂', cat: 'review' },
+  color: { name: 'لوّن', emoji: '🎨', cat: 'colors' },
+  tapcount: { name: 'عدّ باللمس', emoji: '👆', cat: 'math' },
+  dots: { name: 'وصّل النقط', emoji: '✏️', cat: 'math' },
+  order: { name: 'رتّب الحروف', emoji: '🪜', cat: 'review' },
+  find: { name: 'دور على الحرف', emoji: '🔎', cat: 'review' },
+  first: { name: 'الحرف الأول', emoji: '🖼️', cat: 'review' },
+  countmatch: { name: 'وصّل الرقم بالمجموعة', emoji: '🧮', cat: 'math' },
+  spell: { name: 'هجّي الكلمة', emoji: '🔤', cat: 'review' },
+  wordpic: { name: 'حرف وكلمة', emoji: '🖼️', cat: 'review' },
+  position: { name: 'الحرف فين؟', emoji: '📍', cat: 'review' },
+  numpad: { name: 'لوحة الأرقام', emoji: '⌨️', cat: 'math' },
+  balloons: { name: 'بالونات الأرقام', emoji: '🎈', cat: 'math' },
+  seq: { name: 'الأرقام الناقصة', emoji: '🔢', cat: 'math' },
+  add: { name: 'اجمع', emoji: '➕', cat: 'math' },
+  moreless: { name: 'مين أكتر؟', emoji: '⚖️', cat: 'math' },
+  patterns: { name: 'الأنماط', emoji: '🔁', cat: 'thinking' },
+  shapes: { name: 'الأشكال', emoji: '🔺', cat: 'thinking' },
+  findcolor: { name: 'لاقي اللون', emoji: '🎨', cat: 'colors' },
+  sizecmp: { name: 'الكبير والصغير', emoji: '📏', cat: 'thinking' },
+  missing: { name: 'إيه الناقص؟', emoji: '❓', cat: 'thinking' },
+  ntrace: { name: 'اكتب الرقم', emoji: '✏️', cat: 'math' },
+  colortrain: { name: 'قطار الألوان', emoji: '🚂', cat: 'colors' },
+  colorcards: { name: 'بطاقات الألوان', emoji: '🃏', cat: 'colors' },
+  wildfarm: { name: 'البرية والمزرعة', emoji: '🌍', cat: 'review' },
+  babymatch: { name: 'الأم وصغيرها', emoji: '🐣', cat: 'review' },
+  animalsound: { name: 'اسمع الصوت واختار', emoji: '👂', cat: 'review' },
+  puzzle: { name: 'البازل', emoji: '🧩', cat: 'puzzles' },
+  music: { name: 'الآلة الموسيقية', emoji: '🎹', cat: 'puzzles' },
+  quiz: { name: 'امتحان صغير', emoji: '🎯', cat: 'review' },
+  firstsound: { name: 'أول صوت', emoji: '🗣️', cat: 'review' },
+  soundhunt: { name: 'صوت الحرف', emoji: '👂', cat: 'review' },
 };
+
+/* تصنيف اللعبة الأساسي — أي لعبة جديدة من غير تصنيف بتتحسب «تفكير» */
+export function activityCat(key) {
+  const found = ACTIVITIES[key];
+  return found && found.cat ? found.cat : 'thinking';
+}
+
+/* التصنيفات الموجودة فعلاً في مجموعة ألعاب، بترتيب CATEGORIES */
+export function categoriesOf(keys) {
+  const present = new Set((keys || []).map((key) => activityCat(key)));
+  return CATEGORIES.filter((cat) => present.has(cat.key));
+}
 
 /* عدد الألعاب في التطبيق كله: كل نوع نشاط مرة واحدة */
 export const GAMES_TOTAL = Object.keys(ACTIVITIES).length;
 
 /* الألعاب المعروضة في قسم الألعاب */
-export const SKILL_GAMES = ['quiz', 'puzzle', 'music', 'patterns', 'shapes', 'findcolor', 'colortrain', 'colorcards', 'sizecmp', 'missing', 'memory', 'odd', 'order', 'countmatch', 'balloons', 'moreless', 'add', 'seq', 'firstsound', 'soundhunt', 'position'];
+export const SKILL_GAMES = ['quiz', 'puzzle', 'music', 'patterns', 'shapes', 'findcolor', 'colortrain', 'colorcards', 'sizecmp', 'missing', 'memory', 'odd', 'order', 'countmatch', 'balloons', 'moreless', 'add', 'seq', 'firstsound', 'soundhunt', 'position', 'wildfarm', 'babymatch', 'animalsound'];
 
 
 export const COUNT_EMOJIS = ['🍎', '⭐', '🐟', '🌹', '🍌', '🚗', '🐝', '🎈'];

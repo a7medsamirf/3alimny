@@ -5,9 +5,10 @@
 
 import { useEffect, useState } from 'react';
 import { NumText } from '@/components/ui';
+import { Icon } from '@/components/icons';
 import { useInstall } from '@/lib/install';
 
-export function InstallButton({ variant = 'row', onClick, ios }) {
+export function InstallButton({ variant = 'row', onClick, onDismiss, ios }) {
   if (variant === 'big') {
     return (
       <button type="button" onClick={onClick} className="brutal-btn rounded-full bg-sun px-6 py-4 text-xl font-black">
@@ -16,24 +17,36 @@ export function InstallButton({ variant = 'row', onClick, ios }) {
     );
   }
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="brutal-btn mt-2.5 flex w-full items-center gap-2.5 bg-white p-2.5 text-right"
-    >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[3px] border-ink bg-sun text-xl">
-        📲
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-black">ثبّت التطبيق على الموبايل</span>
-        <span className="truncate text-[0.66rem] font-bold text-ink/55">
-          {ios ? 'زرار المشاركة ← إضافة إلى الشاشة الرئيسية' : 'بضغطة واحدة، ويفتح من غير نت'}
+    <div className="brutal-btn mt-3 flex w-full items-center gap-2.5 bg-white p-2.5 text-right">
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-right"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[2.5px] border-ink bg-sun text-xl">
+          📲
         </span>
-      </span>
-      <span className="shrink-0 rounded-full border-[3px] border-ink bg-leaf px-2.5 py-1 text-[0.62rem] font-black text-white">
-        مجاني
-      </span>
-    </button>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-black text-ink">ثبّت التطبيق على الموبايل</span>
+          <span className="truncate text-[0.68rem] font-bold text-ink/55">
+            {ios ? 'زرار المشاركة ← إضافة إلى الشاشة الرئيسية' : 'بضغطة واحدة، ويفتح من غير نت'}
+          </span>
+        </span>
+        <span className="shrink-0 rounded-full border-[2.5px] border-ink bg-leaf px-2.5 py-1 text-[0.62rem] font-black text-white">
+          مجاني
+        </span>
+      </button>
+      {onDismiss ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="إخفاء"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink/45 hover:bg-cream hover:text-ink"
+        >
+          <Icon name="close" size={16} />
+        </button>
+      ) : null}
+    </div>
   );
 }
 

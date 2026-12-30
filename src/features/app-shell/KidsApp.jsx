@@ -14,16 +14,19 @@ import { BottomNav } from '@/components/BottomNav';
 import { HomeScreen } from '@/features/home/HomeScreen';
 import {
   ArabicScreen,
+  ArTraceScreen,
   LetterScreen,
   LettersScreen,
   MaddCardScreen,
   MaddScreen,
   NumberScreen,
   NumbersScreen,
+  useHeardArabicLetters,
 } from '@/features/curriculum/CurriculumScreens';
 import {
   EnglishScreen,
   EnLetterScreen,
+  EnTraceScreen,
   EnLettersScreen,
   EnNumberScreen,
   EnNumbersScreen,
@@ -78,15 +81,17 @@ export function KidsApp() {
   const [enNumberN, setEnNumberN] = useState(1);
   const [enWordGroup, setEnWordGroup] = useState('colors');
   const { heard, markHeard, count: heardCount } = useHeardLetters();
+  const { markHeard: markArHeard, count: arHeardCount } = useHeardArabicLetters();
   const [session, setSession] = useState(null);
   const [sessionStars, setSessionStars] = useState(0);
   const [sessionKey, setSessionKey] = useState(0);
   const [stickersBack, setStickersBack] = useState('home');
 
-  /* تثبيت التطبيق: منبثق مرة واحدة بعد ما الطفل يخلص أول حاجة، وزرار ثابت في الرئيسية */
+  /* تثبيت التطبيق: منبثق مرة واحدة بعد ما الطفل يخلص أول حاجة، وشريط قابل للإغلاق في الرئيسية */
   const install = useInstallUi();
   const [installArmed, setInstallArmed] = useState(false);
   const [homeSeconds, setHomeSeconds] = useState(0);
+  const [installBannerHidden, setInstallBannerHidden] = useState(false);
 
   const {
     progress,
@@ -218,32 +223,27 @@ export function KidsApp() {
       >
         {/* موبايل: التطبيق بياخد الشاشة كلها (كريمي لآخر بكسل). ديسكتوب: كارت في النص زي ما هو */}
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col bg-cream md:rounded-[26px] md:border-[3px] md:border-ink md:p-3 md:shadow-hardlg">
-          <div className="no-print sticky top-0 z-30 border-b-[3px] border-ink/10 bg-cream px-3 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] md:static md:border-0 md:px-0 md:pb-0 md:pt-0">
-            <TopBar stars={progress.stars} onParents={() => setScreen('parents')} />
+          <div className="no-print sticky top-0 z-30 border-b-[2px] border-ink/10 bg-cream/95 px-3 pb-2.5 pt-[calc(0.65rem+env(safe-area-inset-top))] backdrop-blur md:static md:border-0 md:bg-transparent md:px-0 md:pb-1 md:pt-0">
+            <TopBar onParents={() => setScreen('parents')} />
           </div>
-          <div className="mt-1 px-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:mt-3 md:px-0 md:pb-0">
+          <div className="mt-2 px-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:mt-3 md:px-0 md:pb-0">
             {screen === 'home' && (
               <HomeScreen
                 progress={progress}
                 onLetters={() => setScreen('letters')}
-                onNumbers={() => setScreen('numbers')}
-                onMadd={() => setScreen('madd')}
                 onGames={() => setScreen('games')}
                 onPath={() => setScreen('path')}
-                onProgress={() => setScreen('progress')}
-                onQuick={(game) => startGame(game, 0, 'home')}
-                onStickers={() => {
-                  setStickersBack('home');
-                  setScreen('stickers');
-                }}
-                today={today}
-                onDaily={() => startGame(today.activity, 0, 'home')}
-                onArabic={() => setScreen('arabic')}
                 onEnglish={() => setScreen('english')}
-                levels={C.levels}
+                onQuick={(game) => startGame(game, 0, 'home')}
+                today={today}
+                onDaily={() => today && startGame(today.activity, 0, 'home')}
                 installSlot={
-                  install.canInstall ? (
-                    <InstallButton ios={install.ios} onClick={install.openSheet} />
+                  install.canInstall && !installBannerHidden ? (
+                    <InstallButton
+                      ios={install.ios}
+                      onClick={install.openSheet}
+                      onDismiss={() => setInstallBannerHidden(true)}
+                    />
                   ) : null
                 }
               />
@@ -256,11 +256,13 @@ export function KidsApp() {
                 madd={C.madd}
                 colors={C.colors}
                 animals={C.animals}
+                heardCount={arHeardCount}
                 onLetters={() => setScreen('letters')}
                 onNumbers={() => setScreen('numbers')}
                 onMadd={() => setScreen('madd')}
                 onColors={() => setScreen('colors')}
                 onAnimals={() => setScreen('animals')}
+                onGames={() => setScreen('games')}
                 onPath={() => setScreen('path')}
                 onBack={() => setScreen('home')}
               />
@@ -320,6 +322,7 @@ export function KidsApp() {
                 onLetters={() => setScreen('enLetters')}
                 onNumbers={() => setScreen('enNumbers')}
                 onWords={() => setScreen('enWords')}
+                onPath={() => setScreen('path')}
                 onBack={() => setScreen('home')}
               />
             )}
@@ -344,7 +347,17 @@ export function KidsApp() {
                 onStar={() => addStar({ silent: true })}
                 onStep={setEnLetterId}
                 onPlay={(game, seed) => startEnGame(game, seed, 'enLetter')}
+                onTrace={() => setScreen('enTrace')}
                 onBack={() => setScreen('enLetters')}
+              />
+            )}
+
+            {screen === 'enTrace' && (
+              <EnTraceScreen
+                letterId={enLetterId}
+                onStep={setEnLetterId}
+                onStar={() => addStar({ silent: true })}
+                onBack={() => setScreen('enLetter')}
               />
             )}
 
@@ -396,9 +409,20 @@ export function KidsApp() {
             {screen === 'letter' && (
               <LetterScreen
                 letterId={letterId}
+                onHear={markArHeard}
                 onPlay={(game, seed) => startGame(game, seed, 'letter')}
                 onStep={(id) => setLetterId(id)}
+                onTrace={() => setScreen('arTrace')}
                 onBack={() => setScreen('letters')}
+              />
+            )}
+
+            {screen === 'arTrace' && (
+              <ArTraceScreen
+                letterId={letterId}
+                onStep={setLetterId}
+                onStar={addStar}
+                onBack={() => setScreen('letter')}
               />
             )}
 
@@ -442,7 +466,11 @@ export function KidsApp() {
             )}
 
             {screen === 'games' && (
-              <GamesScreen onPlay={(game) => startGame(game, 0, 'games')} onBack={() => setScreen('home')} />
+              <GamesScreen
+                progress={progress}
+                onPlay={(game) => startGame(game, 0, 'games')}
+                onBack={() => setScreen('home')}
+              />
             )}
 
             {screen === 'session' && session && (

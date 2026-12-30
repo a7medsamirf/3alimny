@@ -279,10 +279,10 @@ export function BabyMatchActivity({ onStar, onComplete, onBack }) {
               {open ? (
                 <>
                   <span className="text-2xl leading-none">{isMother ? card.pair.emoji : card.pair.babyEmoji}</span>
-                  <span className="mt-1 text-[0.62rem] font-black leading-tight">{isMother ? card.pair.mother : card.pair.baby}</span>
+                  <span className="mt-1 text-[1rem] font-black leading-tight">{isMother ? card.pair.mother : card.pair.baby}</span>
                 </>
               ) : (
-                <span className="text-2xl">❓</span>
+                <span className="text-5xl">❓</span>
               )}
             </button>
           );

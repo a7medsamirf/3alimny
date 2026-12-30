@@ -4,7 +4,7 @@
    نفس ستايل علّمني: كروت سميكة، إيموجي هو الرسم، صوت على كل حاجة. */
 
 import { useCallback, useEffect, useState } from 'react';
-import { ACTIVITIES, arabicNumber } from '@/data/curriculum';
+import { ACTIVITIES, LEVELS, arabicNumber } from '@/data/curriculum';
 import {
   EN_LETTERS,
   EN_LETTER_GAMES,
@@ -16,12 +16,13 @@ import {
   enNameSpeech,
   enSoundSpeech,
 } from '@/data/english';
-import { playFile, playSequence, stopVoice } from '@/lib/audio';
+import { isMuted, playFile, playSequence, stopVoice } from '@/lib/audio';
 import { BackButton, ScreenShell, SectionTitle } from '@/components/ui';
 import { letterTint } from '@/config/constants';
 import { Mascot } from '@/components/Mascot';
 import { PathTile } from '@/features/home/HomeScreen';
 import { TraceBoard } from '@/features/games/activities';
+import { AppleArt, FeatureTile, GamepadArt, NumberOneArt, OwlArt, SparkleBadge } from '@/components/BrandArt';
 
 /* الحروف اللي اتسمعت — محفوظة على الجهاز عشان شريط التقدم يفضل زي ما هو */
 const HEARD_KEY = '3alimny-english-heard-v1';
@@ -71,7 +72,7 @@ function loadAudioSet() {
 }
 
 function speakText(text) {
-  if (typeof window === 'undefined' || !window.speechSynthesis) return;
+  if (isMuted() || typeof window === 'undefined' || !window.speechSynthesis) return;
   try {
     stopVoice();
     const u = new window.SpeechSynthesisUtterance(text || '');
@@ -100,6 +101,7 @@ export function useEnVoice(name, text) {
   }, [name]);
 
   const say = useCallback(async () => {
+    if (isMuted()) return;
     const set = await loadAudioSet();
     if (set.has(`/audio/${name}.mp3`)) {
       playFile(`/audio/${name}.mp3`);
@@ -174,27 +176,87 @@ export function EnSpeakerButton({ name, text, label = 'اسمع الصوت', ton
   );
 }
 
+/* كروت ألعاب الحرف الملوّنة: نفس ترتيب الألوان المرح في التصميم المرجعي */
+const EN_GAME_TINTS = [
+  'bg-sun',
+  'bg-[#FF9F8F]',
+  'bg-[#C7B6F5]',
+  'bg-[#7BC7F7]',
+  'bg-[#48C78E]',
+  'bg-[#FFA44D]',
+];
+
 function EnGameButtons({ list, onPlay }) {
-  const tints = ['bg-sun', 'bg-bubble', 'bg-aqua', 'bg-grape'];
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-2.5">
       {list.map((key, i) => {
         const game = ACTIVITIES[key];
         if (!game) return null;
         return (
-          <button key={key} type="button" onClick={() => onPlay(key)} className="brutal-btn bg-white px-3 py-3 text-center">
-            <span
-              className={`mx-auto mb-1 flex h-11 w-11 items-center justify-center rounded-xl border-[3px] border-ink text-2xl ${
-                tints[i % tints.length]
-              }`}
-            >
+          <button
+            key={key}
+            type="button"
+            onClick={() => onPlay(key)}
+            className={`brutal-btn flex min-h-[4.3rem] items-center gap-2.5 px-3 py-2.5 text-right ${
+              EN_GAME_TINTS[i % EN_GAME_TINTS.length]
+            }`}
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[2.5px] border-ink bg-white text-xl shadow-hardsm">
               {game.emoji}
             </span>
-            <span className="mt-1 block text-[0.95rem] font-black leading-tight">{game.name}</span>
+            <span className="min-w-0 flex-1 text-[0.86rem] font-black leading-tight text-ink">
+              {game.name}
+            </span>
           </button>
         );
       })}
     </div>
+  );
+}
+
+/* شريحة صوت صغيرة داخل كارت الحرف (صوته / اسمه / الكلمة) */
+function AudioChip({ name, text, emoji, label, value }) {
+  const { speak } = useEnSpeaker(name, text);
+  return (
+    <button
+      type="button"
+      onClick={speak}
+      className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border-[2px] border-ink/80 bg-cream px-2 py-1.5 text-[0.65rem] font-black leading-none text-ink transition-transform active:scale-95"
+    >
+      <span aria-hidden="true">{emoji}</span>
+      <span className="truncate">{label}</span>
+      <span dir="ltr" className="hidden text-[0.6rem] font-bold text-ink/60 sm:inline">
+        [{value}]
+      </span>
+    </button>
+  );
+}
+
+/* زرار الصوت الكامل مع شكل موجات صوتية أنيق */
+const WAVE_BARS = [8, 16, 12, 22, 14, 24, 10, 18, 13, 20, 8, 14];
+
+function FullAudioBar({ name, text }) {
+  const { speak } = useEnSpeaker(name, text);
+  return (
+    <button
+      type="button"
+      onClick={speak}
+      className="flex w-full items-center justify-between gap-3 rounded-2xl border-[2.5px] border-ink bg-cream px-4 py-2.5 text-ink shadow-hardsm transition-transform active:translate-y-[1px]"
+    >
+      <span className="flex items-center gap-2 text-sm font-black">
+        <span aria-hidden="true">🔊</span>
+        <span>اسمع الحرف والكلمة</span>
+      </span>
+      <span className="flex items-center gap-[3px]" aria-hidden="true">
+        {WAVE_BARS.map((h, i) => (
+          <span
+            key={i}
+            className="w-[3px] rounded-full bg-aqua/75"
+            style={{ height: `${h}px` }}
+          />
+        ))}
+      </span>
+    </button>
   );
 }
 
@@ -217,44 +279,135 @@ function HeardBar({ count, total = EN_LETTERS.length }) {
 
 /* ---------------------------------------------------------- قسم الإنجليزي */
 
-export function EnglishScreen({ onLetters, onNumbers, onWords, onBack, heardCount = 0 }) {
+export function EnglishScreen({ onLetters, onNumbers, onWords, onPath, onBack, heardCount = 0 }) {
+  const totalLetters = EN_LETTERS.length;
+  const pct = Math.max(0, Math.min(100, Math.round((heardCount / totalLetters) * 100)));
+
   const tiles = [
-    { key: 'letters', color: 'bg-bubble', art: 'Aa', title: 'الحروف', sub: `${arabicNumber(EN_LETTERS.length)} حرف`, tag: <span dir="ltr">A-Z</span> },
-    { key: 'numbers', color: 'bg-aqua', art: '1', title: 'الأرقام', sub: `${arabicNumber(EN_NUMBERS.length)} رقم`, tag: <span dir="ltr">1-20</span> },
-    { key: 'words', color: 'bg-leaf', art: '🍎', title: 'كلمات أولى', sub: '٤ مجموعات', tag: 'كلمات' },
+    {
+      key: 'letters',
+      color: 'bg-[#FF5A65]',
+      art: <span dir="ltr" className="tracking-tight">Aa</span>,
+      title: 'الحروف',
+      sub: `${arabicNumber(totalLetters)} حرف مع الأصوات`,
+      tag: <span dir="ltr">A-Z</span>,
+      onClick: onLetters,
+    },
+    {
+      key: 'numbers',
+      color: 'bg-[#2563EB]',
+      art: <NumberOneArt />,
+      title: 'الأرقام',
+      sub: `من ١ إلى ${arabicNumber(EN_NUMBERS.length)} مع العدّ`,
+      tag: <span dir="ltr">1-20</span>,
+      onClick: onNumbers,
+    },
+    {
+      key: 'words',
+      color: 'bg-[#10B981]',
+      art: <AppleArt />,
+      title: 'كلمات أولى',
+      sub: '٤ مجموعات بالصوت والصورة',
+      tag: 'كلمات',
+      onClick: onWords,
+    },
+    {
+      key: 'games',
+      color: 'bg-[#FFD43B]',
+      art: <GamepadArt />,
+      title: 'ألعاب إنجليزي',
+      sub: 'ألعاب ممتعة وتحديات',
+      tag: 'ألعاب',
+      onClick: onLetters,
+    },
   ];
-  const go = { letters: onLetters, numbers: onNumbers, words: onWords };
 
   return (
     <ScreenShell>
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <h2 className="section-title">English</h2>
+          <h2 className="section-title text-2xl">English</h2>
           <p className="section-sub">حروف وأرقام وكلمات — بترتيب إنجليزي</p>
         </div>
         <BackButton onClick={onBack} />
       </div>
 
-      <div className="brutal mb-3 flex items-center gap-3 bg-aqua p-3 text-white">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-[3px] border-ink bg-white text-2xl font-black text-ink">
-          Aa
-        </span>
-        <div className="min-w-0">
-          <p className="text-base font-black leading-tight">يلا نتعلّم إنجليزي</p>
-          <p className="text-[0.72rem] font-bold text-white/85">
-            سمعت {arabicNumber(heardCount)} من {arabicNumber(EN_LETTERS.length)} حرف — كل حرف فيه صوته وصورته
-          </p>
+      {/* بانر البداية بتدرّج أزرق + شريط التقدّم + البومة المرسومة */}
+      <div className="brutal relative overflow-hidden rounded-[24px] bg-gradient-to-b from-[#4C98F7] to-[#2F75E6] px-4 pt-4 pb-0 text-white">
+        <div className="flex items-start gap-3">
+          <SparkleBadge>
+            <span dir="ltr">Aa</span>
+          </SparkleBadge>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <p className="text-[1.35rem] font-black leading-tight">يلا نتعلّم إنجليزي!</p>
+            <p className="mt-1 text-[0.74rem] font-bold text-white/95">
+              سمعت {arabicNumber(heardCount)} من {arabicNumber(totalLetters)} حرف • كل حرف فيه صوته وصورته
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3 flex items-end justify-between gap-2">
+           <div className="-mb-2 shrink-0 leading-none">
+            <OwlArt size={86} />
+          </div>
+          <div className="mb-3.5 flex-1 rounded-2xl border-[2.5px] border-ink bg-white px-3 py-2 text-ink shadow-hardsm">
+            <div className="flex items-center justify-center gap-1.5 text-[0.74rem] font-black">
+              <span aria-hidden="true">⭐</span>
+              <span>
+                {arabicNumber(heardCount)} من {arabicNumber(totalLetters)} حرف
+              </span>
+            </div>
+            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full border-[2px] border-ink bg-cream">
+              <div
+                className="h-full rounded-full bg-[#FFD43B] transition-all duration-300"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+         
         </div>
       </div>
 
-      <Mascot className="mb-2.5" mood="happy" line="أنا بومة علّمني — يلا نتعلّم إنجليزي مع بعض" />
-
-      <div className="grid grid-cols-2 gap-2.5">
-        {tiles.map((tile) => (
-          <PathTile key={tile.key} {...tile} onClick={go[tile.key]} />
-        ))}
-        <PathTile color="bg-tangerine" art="🎮" title="ألعاب إنجليزي" sub="افتح أي حرف والعب" tag="العب" onClick={onLetters} />
+      {/* فقاعة كلام البومة بذيل يشاور لفوق نحو البومة */}
+      <div className="relative mt-3 mb-4 flex justify-start ps-2">
+        <div className="relative inline-flex items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-white px-4 py-1.5 text-xs font-black text-ink shadow-hardsm">
+          <span
+            className="absolute -top-[8px] right-10 h-3.5 w-3.5 rotate-45 border-l-[2.5px] border-t-[2.5px] border-ink bg-white"
+            aria-hidden="true"
+          />
+          <span aria-hidden="true">🦉</span>
+          <span>أنا بومة علّمني — يلا نتعلّم إنجليزي!</span>
+        </div>
       </div>
+
+      {/* شبكة الأقسام الأربعة (2x2) */}
+      <div className="grid grid-cols-2 gap-3">
+        {tiles.map(({ key, ...tile }) => (
+          <FeatureTile key={key} {...tile} />
+        ))}
+      </div>
+
+      {/* شريط رحلتي التحفيزي */}
+      {onPath ? (
+        <button
+          type="button"
+          onClick={onPath}
+          className="brutal-btn mt-3.5 flex w-full items-center gap-3 rounded-[22px] bg-gradient-to-l from-[#FFD43B] to-[#FFC107] px-4 py-3 text-right"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-[0.95rem] font-black text-ink">
+              <span aria-hidden="true">🏅</span>
+              <span>رحلتي: {arabicNumber(LEVELS.length)} مستويات منظمة</span>
+            </span>
+            <span className="mt-0.5 block truncate text-[0.7rem] font-bold text-ink/75">
+              خريطة التدرّج والستيكرز • ابدأ من المستوى الأول
+            </span>
+          </span>
+          <span className="shrink-0 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-white px-3.5 py-1.5 text-xs font-black text-ink shadow-hardsm">
+            ابدأ ←
+          </span>
+        </button>
+      ) : null}
     </ScreenShell>
   );
 }
@@ -315,12 +468,11 @@ export function EnLettersScreen({ onPick, onBack, heard = {}, onHear }) {
   );
 }
 
-export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, heard = {}, onHear }) {
+export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, onTrace, heard = {}, onHear }) {
   const item = EN_LETTERS[letterId - 1] || EN_LETTERS[0];
+  const prevItem = letterId > 1 ? EN_LETTERS[letterId - 2] : null;
+  const nextItem = letterId < EN_LETTERS.length ? EN_LETTERS[letterId] : null;
   const tintHex = letterTint(item.id - 1);
-  const [resetKey, setResetKey] = useState(0);
-  const [flash, setFlash] = useState(false);
-  const praise = useEnVoice('en/ui/good', 'برافو! صح كده');
   const { speak } = useEnSpeaker(item.audio, enLetterSpeech(item));
 
   useEffect(() => {
@@ -331,9 +483,8 @@ export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, heard
       const set = await loadAudioSet();
       if (!alive) return;
       const letterSrc = `/audio/${item.audio}.mp3`;
-      const traceSrc = '/audio/en/ui/trace.mp3';
-      if (set.has(letterSrc) && set.has(traceSrc)) {
-        playSequence([letterSrc, traceSrc]);
+      if (set.has(letterSrc)) {
+        playSequence([letterSrc]);
       } else {
         speak();
       }
@@ -346,86 +497,162 @@ export function EnLetterScreen({ letterId, onStep, onPlay, onBack, onStar, heard
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id]);
 
+  return (
+    <ScreenShell>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div>
+          <h2 className="section-title text-2xl">حرف {item.upper}</h2>
+          <p className="section-sub">
+            {arabicNumber(item.id)} من {arabicNumber(EN_LETTERS.length)} حرف
+            {heard[item.id] ? ' · سمعته ✓' : ''}
+          </p>
+        </div>
+        <BackButton onClick={onBack} />
+      </div>
+
+      {/* كارت الحرف الموحّد: فوق ملوّن بالحرف والصورة، وتحت الكلمة + بار الصوت + ٣ شرائح سريعة */}
+      <div className="brutal overflow-hidden rounded-[22px] bg-white p-0">
+        <div className="flex items-center justify-between gap-2 px-5 py-4" style={{ backgroundColor: tintHex }}>
+          <span className="text-[4.6rem] font-black leading-none text-white drop-shadow-sm" dir="ltr">
+            {item.upper}
+            <span className="text-[3.7rem]">{item.lower}</span>
+          </span>
+          <span className="text-[4.2rem] leading-none">{item.emoji}</span>
+        </div>
+
+        <div className="px-4 py-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[1.7rem] font-black leading-tight text-ink" dir="ltr">
+                {item.word}
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-ink/65">
+                {item.wordAr} — نطقها: {item.pron}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={speak}
+              aria-label={`اسمع ${item.word}`}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[2.5px] border-ink bg-sun text-xl shadow-hardsm transition-transform active:translate-y-[1px]"
+            >
+              🗣️
+            </button>
+          </div>
+
+          <div className="mt-3">
+            <FullAudioBar name={item.audio} text={enLetterSpeech(item)} />
+          </div>
+
+          <div className="mt-2.5 flex items-center gap-1.5">
+            <AudioChip name={item.soundAudio} text={enSoundSpeech(item)} emoji="🗣️" label="صوته" value={item.sound} />
+            <AudioChip name={item.nameAudio} text={enNameSpeech(item)} emoji="🔤" label="اسمه" value={item.name} />
+            <AudioChip name={item.wordAudio} text={item.word} emoji="🔊" label="الكلمة" value={item.word} />
+          </div>
+        </div>
+      </div>
+
+      {/* زرار الرسم الأساسي */}
+      <div className="mt-3">
+        <button
+          type="button"
+          onClick={onTrace}
+          className="brutal-btn flex w-full items-center justify-center gap-2 bg-sun px-4 py-3.5 text-base font-black text-ink"
+        >
+          <span>✨</span>
+          <span>✍️ ارسم الحرف بصباعك</span>
+          <span>✨</span>
+        </button>
+      </div>
+
+      {/* أزرار اللي قبله / اللي بعده بوضوح اسم الحرف */}
+      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          disabled={!prevItem}
+          onClick={() => prevItem && onStep(prevItem.id)}
+          className="brutal-btn-sm bg-white px-3 py-2.5 text-sm font-black text-ink disabled:opacity-35"
+        >
+          {prevItem ? `→ حرف ${prevItem.upper} (اللي قبله)` : '→ اللي قبله'}
+        </button>
+        <button
+          type="button"
+          disabled={!nextItem}
+          onClick={() => nextItem && onStep(nextItem.id)}
+          className="brutal-btn-sm bg-white px-3 py-2.5 text-sm font-black text-ink disabled:opacity-35"
+        >
+          {nextItem ? `حرف ${nextItem.upper} (اللي بعده) ←` : 'اللي بعده ←'}
+        </button>
+      </div>
+
+      <SectionTitle title="🎮 العب بالحرف" sub="توصيل · مطابقة · ترتيب" />
+      <EnGameButtons list={EN_LETTER_GAMES} onPlay={(game) => onPlay(game, item.id - 1)} />
+    </ScreenShell>
+  );
+}
+
+/* شاشة الرسم لوحدها — الحرف بيتكتب بصباعك من غير ما يتخلط بقسم الصوت */
+export function EnTraceScreen({ letterId, onStep, onBack, onStar }) {
+  const item = EN_LETTERS[letterId - 1] || EN_LETTERS[0];
+  const prevItem = letterId > 1 ? EN_LETTERS[letterId - 2] : null;
+  const nextItem = letterId < EN_LETTERS.length ? EN_LETTERS[letterId] : null;
+  const [flash, setFlash] = useState(false);
+  const praise = useEnVoice('en/ui/good', 'برافو! صح كده');
+  const prompt = useEnVoice('en/ui/trace', 'ارسم الحرف بصباعك');
+  const { speak } = useEnSpeaker(item.audio, enLetterSpeech(item));
+
+  useEffect(() => {
+    const timer = setTimeout(() => prompt.say(), 320);
+    return () => {
+      clearTimeout(timer);
+      stopVoice();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id]);
+
   const traced = useCallback(() => {
     praise.say();
     setFlash(true);
     if (onStar) onStar();
-    setTimeout(() => setFlash(false), 1200);
+    setTimeout(() => setFlash(false), 1400);
   }, [onStar, praise.say]);
 
   return (
     <ScreenShell>
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <h2 className="section-title">حرف {item.upper}</h2>
-          <p className="section-sub">
-            {heard[item.id] ? 'سمعته ✓' : 'لسه ما سمعتوش'} · {arabicNumber(item.id)} من {arabicNumber(EN_LETTERS.length)}
-          </p>
+          <h2 className="section-title text-2xl">اكتب حرف {item.upper}</h2>
+          <p className="section-sub">ارسم بصباعك فوق الحرف</p>
         </div>
         <BackButton onClick={onBack} />
       </div>
 
-      {/* كارت الحرف: فوق ملوّن والحرف أبيض كبير، وتحت أبيض فيه الكلمة والصوت */}
-      <div className="brutal overflow-hidden bg-white p-0">
-        <div className="flex items-center justify-between gap-2 px-4 py-4" style={{ backgroundColor: tintHex }}>
-          <span className="text-[4.6rem] font-black leading-none text-white">
-            {item.upper}
-            <span className="text-[3.6rem]">{item.lower}</span>
-          </span>
-          <span className="text-[4rem] leading-none">{item.emoji}</span>
+      <TraceBoard key={item.id} letter={item} onDone={traced} onHear={speak} resetKey={item.id} />
+
+      {flash ? (
+        <div className="mt-2.5 flex justify-center">
+          <span className="pill bg-leaf text-white">برافو عليك! ⭐</span>
         </div>
-        <div className="px-4 py-3">
-          <p className="text-[1.7rem] font-black leading-tight">{item.word}</p>
-          <p className="mt-0.5 text-sm font-bold text-ink/60">
-            {item.wordAr} · بتتنطق: {item.pron}
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="pill bg-cream text-[0.66rem]">🗣️ صوته: {item.sound}</span>
-            <span className="pill bg-cream text-[0.66rem]">🔤 اسمه: {item.name}</span>
-          </div>
-        </div>
-      </div>
+      ) : null}
 
-      <div className="mt-2.5 grid grid-cols-3 gap-2">
-        <EnSpeakerButton name={item.soundAudio} text={enSoundSpeech(item)} label="صوته" tone="bg-sun" />
-        <EnSpeakerButton name={item.nameAudio} text={enNameSpeech(item)} label="اسمه" tone="bg-grape" />
-        <EnSpeakerButton name={item.wordAudio} text={item.word} label="الكلمة" tone="bg-leaf" />
-      </div>
-
-      <div className="mt-2.5">
-        <EnSpeakerButton name={item.audio} text={enLetterSpeech(item)} label="اسمع الصوت كله" tone="bg-aqua" big />
-      </div>
-
-      <SectionTitle title="اكتب الحرف" sub="ارسم بصباعك فوق الحرف" />
-      <TraceBoard letter={item} onDone={traced} resetKey={resetKey} />
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <button type="button" onClick={() => setResetKey((k) => k + 1)} className="brutal-btn-sm bg-white px-4 py-2 text-sm font-black">
-          ↺ اكتبه تاني
-        </button>
-        {flash ? <span className="pill bg-leaf text-white">برافو! ⭐</span> : null}
-      </div>
-      <div className="mt-4 flex items-center justify-between gap-3">
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
         <button
           type="button"
-          disabled={item.id <= 1}
-          onClick={() => onStep(item.id - 1)}
-          className="brutal-btn-sm bg-white px-4 py-2 text-lg font-black disabled:opacity-30"
+          disabled={!prevItem}
+          onClick={() => prevItem && onStep(prevItem.id)}
+          className="brutal-btn-sm bg-white px-3 py-2.5 text-sm font-black text-ink disabled:opacity-35"
         >
-          ← اللي قبله
+          {prevItem ? `→ حرف ${prevItem.upper} (اللي قبله)` : '→ اللي قبله'}
         </button>
         <button
           type="button"
-          disabled={item.id >= EN_LETTERS.length}
-          onClick={() => onStep(item.id + 1)}
-          className="brutal-btn-sm bg-white px-4 py-2 text-lg font-black disabled:opacity-30"
+          disabled={!nextItem}
+          onClick={() => nextItem && onStep(nextItem.id)}
+          className="brutal-btn-sm bg-white px-3 py-2.5 text-sm font-black text-ink disabled:opacity-35"
         >
-          اللي بعده →
+          {nextItem ? `حرف ${nextItem.upper} (اللي بعده) ←` : 'اللي بعده ←'}
         </button>
       </div>
-      <SectionTitle title="العب بالحرف" sub="توصيل · مطابقة · ترتيب" />
-      <EnGameButtons list={EN_LETTER_GAMES} onPlay={(game) => onPlay(game, item.id - 1)} />
-
-
     </ScreenShell>
   );
 }

@@ -11,11 +11,15 @@ import {
   Languages,
   Map,
   Pencil,
+  Lock,
   Sparkles,
   Star,
+  Target,
   Trophy,
   Users,
   Volume2,
+  VolumeX,
+  X,
 } from 'lucide-react';
 
 export const ICON_SIZE = 18;
@@ -31,9 +35,13 @@ const ICONS = {
   star: Star,
   parents: Users,
   sound: Volume2,
+  soundOff: VolumeX,
   trace: Pencil,
   trophy: Trophy,
   sparkle: Sparkles,
+  lock: Lock,
+  target: Target,
+  close: X,
 };
 
 export function Icon({ name, size = ICON_SIZE, className = '', strokeWidth = ICON_STROKE }) {

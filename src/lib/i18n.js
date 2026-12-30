@@ -8,7 +8,7 @@ import { createContext, useContext } from 'react';
 export const DEFAULT_LANG = 'ar';
 
 export const LANGS = [
-  { code: 'ar', name: 'العربي', short: 'عربي', dir: 'rtl', ready: true },
+  { code: 'ar', name: 'العربي', short: 'ع', dir: 'rtl', ready: true },
   { code: 'en', name: 'English', short: 'EN', dir: 'ltr', ready: false },
 ];
 
@@ -59,14 +59,16 @@ export const STRINGS = {
     'home.pill': 'رياض الأطفال',
     'home.title1': 'تعلّم باللعب',
     'home.title2': 'واكتشف كل يوم',
-    'home.sub': '٢٨ حرف و٢١ رقم و٣٦ لعبة — بصوت مصري حقيقي، ومن غير نت.',
+    'home.sub': '{letters} حرف و{numbers} رقم و{games} لعبة — بصوت مصري حقيقي، ومن غير نت ولا إعلانات.',
     'home.cta': 'يلا نبدأ',
     'home.quick': 'لعبة سريعة',
+    'home.daily': 'تحدي اليوم',
+    'home.daily.play': 'العب الآن',
     'home.stars': 'نجوم',
     'home.levels': 'مستويات',
     'home.games': 'لعبة',
     'home.paths': 'مسارات التعلّم',
-    'home.paths.sub': 'اختار المسار اللي يعجبك',
+    'home.paths.sub': 'اختار مسارك المفضل',
     'home.open': 'كلهم مفتوحين',
     'home.quickgames': 'ألعاب سريعة',
     'home.quickgames.sub': 'دوس على أي لعبة وابدأ',
@@ -85,7 +87,9 @@ export const STRINGS = {
     'madd.title': 'المد',
     'madd.sub': '٦ حروف بالمد',
     'games.title': 'الأنشطة',
-    'games.sub': '{n} لعبة هنا من {total} — دوس على اللي يعجبك',
+    'games.sub': '{n} لعبة — اختار أي لعبة تحبها',
+    'games.most': 'الأكثر لعبًا',
+    'games.all': 'كل الألعاب',
     'games.f.all': 'الكل',
     'games.f.letters': 'حروف',
     'games.f.numbers': 'أرقام',

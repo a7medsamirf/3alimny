@@ -1,4 +1,3 @@
-import { SKILL_GAMES, arabicNumber } from '@/data/curriculum';
 
 export const STORAGE_KEY = '3alimny-progress-v1';
 export const LEGACY_STORAGE_KEY = 'kids-app-progress-v3';
@@ -9,7 +8,11 @@ export const MADD_GAMES = ['listen', 'color'];
 export const LOGIC_GAMES = ['patterns', 'shapes', 'findcolor', 'sizecmp', 'missing'];
 export const COLOR_GAMES = ['colortrain', 'colorcards'];
 export const MATH_GAMES = ['countmatch', 'balloons', 'moreless', 'add', 'seq'];
-export const QUICK_GAMES = ['spell', 'balloons', 'add', 'patterns', 'memory', 'trace'];
+export const QUICK_GAMES = ['spell', 'balloons', 'add', 'patterns', 'trace', 'memory'];
+
+/* الألعاب اللي بتظهر في «الأكثر لعبًا» لما لسه مفيش تاريخ لعب كفاية:
+   ترتيب ثابت مقصود (أول ٣ هما اللي بيظهروا) — مش عشوائي */
+export const FEATURED_GAMES = ['colortrain', 'puzzle', 'music', 'memory', 'balloons', 'quiz'];
 
 /* بالِت كروت الحروف: ٧ ألوان بتلف على الحروف واحد ورا التاني (عربي وإنجليزي) */
 export const LETTER_PALETTE = ['#E8503F', '#F08A1E', '#12B5B0', '#3E6FC4', '#8B5CF6', '#EE6FA5', '#14A06F'];
@@ -18,12 +21,12 @@ export function letterTint(index) {
   return LETTER_PALETTE[index % LETTER_PALETTE.length];
 }
 
+/* التابات الأربعة: الرئيسية على اليمين (أول عنصر في RTL)، ورحلتي بقت جوه مسار العربي */
 export const NAV_ITEMS = [
-  { key: 'home', emoji: '🏠' },
-  { key: 'arabic', emoji: 'أ' },
-  { key: 'english', emoji: 'A' },
-  { key: 'games', emoji: '🎮' },
-  { key: 'path', emoji: '🗺️' },
+  { key: 'home' },
+  { key: 'arabic' },
+  { key: 'english' },
+  { key: 'games' },
 ];
 
 export const NAV_SCREENS = [
@@ -32,12 +35,14 @@ export const NAV_SCREENS = [
   'english',
   'enLetters',
   'enLetter',
+  'enTrace',
   'enNumbers',
   'enNumber',
   'enWords',
   'enWordList',
   'letters',
   'letter',
+  'arTrace',
   'numbers',
   'number',
   'madd',
@@ -95,22 +100,37 @@ export const GAME_COLORS = {
   missing: 'bg-tangerine',
   colortrain: 'bg-leaf',
   colorcards: 'bg-leaf',
+  wildfarm: 'bg-leaf',
+  babymatch: 'bg-leaf',
+  animalsound: 'bg-leaf',
   puzzle: 'bg-grape',
   music: 'bg-grape',
   quiz: 'bg-bubble',
+  firstsound: 'bg-bubble',
+  soundhunt: 'bg-bubble',
 };
 
-export const AREAS = [
-  { key: 'arabic', art: 'أ', color: 'bg-bubble', title: 'العربي', sub: 'حروف وأرقام وألوان', tag: '٢٨ حرف · ٢١ رقم · ١٢ لون' },
-  { key: 'english', art: 'A', color: 'bg-aqua', title: 'English', sub: 'حروف وأرقام وكلمات', tag: '٢٦ حرف · ٢٠ رقم' },
-  { key: 'games', art: '🎮', color: 'bg-leaf', title: 'الألعاب', sub: 'ألعاب تنمية مهارات', tag: `${arabicNumber(SKILL_GAMES.length)} لعبة` },
-];
-
-export const SKILL_FILTERS = [
-  { key: 'all', label: 'الكل', color: 'bg-sun' },
-  { key: 'thinking', label: 'تفكير', color: 'bg-tangerine' },
-  { key: 'math', label: 'حساب', color: 'bg-aqua' },
-  { key: 'colors', label: 'ألوان', color: 'bg-leaf' },
-  { key: 'fun', label: 'بازل وموسيقى', color: 'bg-grape' },
-  { key: 'review', label: 'مراجعة', color: 'bg-bubble' },
+/* مسارات التعلّم: العربي بيفتح مسار المستويات (رحلتي)، والإنجليزي والألعاب شاشاتهم */
+export const PATHS = [
+  {
+    key: 'arabic',
+    title: 'العربي',
+    sub: 'حروف وأرقام وألوان',
+    art: 'أ',
+    color: 'bg-bubble',
+  },
+  {
+    key: 'english',
+    title: 'English',
+    sub: 'حروف وأرقام وكلمات',
+    art: 'A',
+    color: 'bg-aqua',
+  },
+  {
+    key: 'games',
+    title: 'الألعاب والمهارات',
+    sub: 'ألعاب لتنمية المهارات',
+    art: '🎮',
+    color: 'bg-leaf',
+  },
 ];

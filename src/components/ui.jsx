@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { playCelebrate, useClip } from '@/lib/audio';
+import { playCelebrate, useClip, useMute } from '@/lib/audio';
 import { BRAND } from '@/config/brand';
 import { LANGS, useLang } from '@/lib/i18n';
 import { arabicNumber } from '@/data/curriculum';
@@ -11,47 +11,59 @@ export function ScreenShell({ children }) {
   return <div className="pb-1">{children}</div>;
 }
 
+/* بادج صغير في الهيدر: متوازن للمس وموحّد في كل الشاشات */
+const HEADER_PILL =
+  'flex h-9 items-center justify-center gap-1.5 rounded-full border-[2.5px] border-ink bg-white px-3 text-[0.72rem] font-black leading-none text-ink transition-transform active:translate-y-[1px]';
+
 function LangSwitch() {
   const { lang, setLang, t } = useLang();
+  const next = LANGS.find((l) => l.code !== lang) || LANGS[0];
   return (
-    <div className="flex items-center gap-0.5 rounded-full border-[3px] border-ink bg-white p-0.5 shadow-hardsm">
-      {LANGS.map((l) => (
-        <button
-          key={l.code}
-          type="button"
-          disabled={!l.ready}
-          onClick={() => (l.ready ? setLang(l.code) : null)}
-          title={l.ready ? l.name : `${l.name} — ${t('lang.soon')}`}
-          className={`rounded-full px-2 py-0.5 text-[0.66rem] font-black leading-tight ${
-            lang === l.code ? 'bg-night text-white' : l.ready ? 'text-ink' : 'text-ink/35'
-          }`}
-        >
-          {l.short}
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      disabled={!next.ready}
+      onClick={() => (next.ready ? setLang(next.code) : null)}
+      title={next.ready ? next.name : `${next.name} — ${t('lang.soon')}`}
+      className={`${HEADER_PILL} min-w-[2.5rem] px-2.5 ${next.ready ? 'bg-white text-ink' : 'bg-white text-ink/70'}`}
+    >
+      <span dir="ltr">{next.short}</span>
+    </button>
   );
 }
 
-export function TopBar({ stars, onParents }) {
+function MuteButton() {
+  const { muted, toggle } = useMute();
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
+      title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
+      className={`flex h-9 w-9 items-center justify-center rounded-full border-[2.5px] border-ink transition-transform active:translate-y-[1px] ${
+        muted ? 'bg-bubble text-white' : 'bg-leaf text-ink'
+      }`}
+    >
+      <Icon name={muted ? 'soundOff' : 'sound'} size={17} />
+    </button>
+  );
+}
+
+export function TopBar({ onParents }) {
   const { t } = useLang();
   return (
     <div className="flex items-center justify-between gap-2">
-      <div className="flex items-center gap-2 rounded-full border-[3px] border-ink bg-night px-3 py-1.5 shadow-hardsm">
-        <span className="flex h-5 w-5 items-center justify-center rounded-md border-2 border-sun bg-sun text-[0.6rem] font-black text-ink">
+      <div className="flex items-center gap-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl border-[2.5px] border-ink bg-sun text-lg font-black leading-none text-ink shadow-hardsm">
           ع
         </span>
-        <span className="text-sm font-black text-white">{BRAND.ar}</span>
+        <span className="text-xl font-black leading-none text-ink">{BRAND.ar}</span>
       </div>
       <div className="flex items-center gap-1.5">
         <LangSwitch />
-        <span className="pill bg-sun text-ink">
-          <Icon name="star" size={14} className="text-ink" />
-          {arabicNumber(stars)}
-        </span>
-        <button type="button" onClick={onParents} className="pill bg-white text-ink">
-          <Icon name="parents" size={14} className="text-ink" />
-          {t('top.parents')}
+        <MuteButton />
+        <button type="button" onClick={onParents} className={HEADER_PILL}>
+          <Icon name="lock" size={14} />
+          <span>{t('top.parents')}</span>
         </button>
       </div>
     </div>
